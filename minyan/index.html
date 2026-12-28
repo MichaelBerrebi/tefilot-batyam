@@ -101,8 +101,7 @@ function showZm(){const now=new Date(),[y,m,d]=ymdIL(now),z=zmanim(y,m,d),A=z.al
  const MP='לפי נץ ושקיעה מישוריים',LG=new Map([[A.alot,'עלות השחר 16.1 מעלות ולחומרא 19.8 מעלות'],[A2.alot,'עלות השחר 16.1 מעלות ולחומרא 19.8 מעלות'],[A.netz,'נץ מישורי'],
   [A.shmaMGA,'סוף זמן ק"ש מג"א לחומרא – מעלות השחר 19.8 מעלות עד צאת הכוכבים 6.5 מעלות'],[A.tefMGA,'סוף זמן תפילה מג"א – מעלות השחר עד צאת הכוכבים 16.1 מעלות'],
   [A.ketana,'מנחה קטנה ופלג המנחה '+MP],[A.plag,'מנחה קטנה ופלג המנחה '+MP],[A.shkia,'שקיעה מישורית'],[A.tzet,'צאת הכוכבים לדינא 6.5 מעלות']]);
- const leg=[...new Set(rows.filter(r=>altS(r[1],r[2])).map(r=>LG.get(r[2])).filter(Boolean))];
- if(rows.some(r=>r[1]===A.minchaEnd))leg.push('סוף זמן מנחה בדיעבד – 13.5 דקות זמניות (מג"א) אחרי שקיעה מישורית');
+ const leg=[...new Set(rows.map(r=>r[1]===A.minchaEnd?'סוף זמן מנחה בדיעבד – 13.5 דקות זמניות (מג"א) אחרי שקיעה מישורית':(altS(r[1],r[2])?LG.get(r[2]):null)).filter(Boolean))];
  const hasAlt=leg.length;
  document.getElementById('zm').innerHTML='<div class="zh"><span>⏰ '+head+' – בת ים</span><span>'+fmt(now)+'</span></div>'+
   rows.map(([n,t,al])=>'<div class="zr'+(t<now?' done':'')+'"><span>'+n+'</span><span class="zt">'+altS(t,al)+fmt(t)+'</span></div>').join('')+
