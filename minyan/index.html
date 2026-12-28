@@ -81,10 +81,10 @@ function showZm(){const now=new Date(),[y,m,d]=ymdIL(now),z=zmanim(y,m,d);let ro
  if(now<z.alot){const pv=new Date(Date.UTC(y,m-1,d-1)),zp=zmanim(pv.getUTCFullYear(),pv.getUTCMonth()+1,pv.getUTCDate());
   head='זמני הלילה';rows=[['חצות הלילה',zp.chatzotLayla],['עלות השחר',z.alot],['זמן טלית ותפילין',z.tallit],  ['הנץ החמה',z.netz]];note='זמן טלית ותפילין – ״משיכיר״, כשהשחר מאיר מספיק כדי להבחין';}
  else if(now<z.netz){head='זמני השחר';rows=[['עלות השחר',z.alot],['זמן טלית ותפילין',z.tallit],['הנץ החמה',z.netz]];note='זמן טלית ותפילין – ״משיכיר״, כשהשחר מאיר מספיק כדי להבחין';}
- else if(now<z.tefGRA){head='זמני הבוקר';rows=[['סוף זמן ק"ש – מג"א',z.shmaMGA],['סוף זמן ק"ש – גר"א',z.shmaGRA],['סוף זמן תפילה – מג"א',z.tefMGA],['סוף זמן תפילה – גר"א',z.tefGRA]];note='גר"א – היום נמדד מהנץ עד השקיעה · מג"א – מעלות השחר עד צאת הכוכבים';}
+ else if(now<z.tefGRA){head='זמני הבוקר';rows=[['סוף זמן ק"ש – מג"א',z.shmaMGA],['סוף זמן ק"ש – גר"א',z.shmaGRA],['סוף זמן תפילה – מג"א',z.tefMGA],['סוף זמן תפילה – גר"א',z.tefGRA]];note='שעה זמנית = 1/12 מאורך היום · גר"א: היום נמדד מהנץ עד השקיעה · מג"א: מעלות השחר (72 דק׳ זמניות לפני הנץ) עד צאת הכוכבים (72 דק׳ זמניות אחרי השקיעה)';}
  else if(now<z.ketana){head='זמני הצהריים';rows=[['חצות היום',z.chatzot],['מנחה גדולה',z.gedola]];}
  else if(now<z.plag){head='זמני מנחה';rows=[['מנחה קטנה',z.ketana],['פלג המנחה',z.plag]];}
- else if(now<z.tzet){head='זמני הערב';rows=[['שקיעה',z.shkia],['צאת הכוכבים',z.tzet]];note='צאת הכוכבים – כ־13 דקות אחרי השקיעה';}
+ else if(now<z.tzet){head='זמני הערב';rows=[['שקיעה',z.shkia],['צאת הכוכבים',z.tzet]];note='צאת הכוכבים – 13.5 דקות זמניות אחרי השקיעה (היום '+(Math.floor(z.tzet/6e4)-Math.floor(z.shkia/6e4))+' דק׳) · דקה זמנית = 1/60 משעה זמנית';}
  else{head='זמני הלילה';rows=[['חצות הלילה',z.chatzotLayla],['עלות השחר (מחר)',z.alot2]];}
  document.getElementById('zm').innerHTML='<div class="zh"><span>⏰ '+head+' – בת ים</span><span>'+fmt(now)+'</span></div>'+
   rows.map(([n,t])=>'<div class="zr'+(t<now?' done':'')+'"><span>'+n+'</span><span class="zt">'+fmt(t)+'</span></div>').join('')+
