@@ -31,7 +31,7 @@ li:last-child{border-bottom:0}
 .zm .zr.done{opacity:.5}.zm .zr.done .zt{color:#fff}
 .zm .za{font-size:14px;font-weight:400;color:#cfe0ee;margin-left:8px}.zm .zn{font-size:13px;color:#cfe0ee;text-align:center;margin-top:6px}.info{background:#fff4e0;border-right:5px solid #e07a1f;border-radius:12px;padding:12px 14px;margin-top:16px;font-size:16px;line-height:1.6;box-shadow:0 1px 3px rgba(0,0,0,.1)}.info .ih{font-weight:700;font-size:19px;color:#b3540f;margin-bottom:4px}.info p+p{margin-top:6px}.topnav{display:flex;gap:8px;justify-content:center;padding:8px;background:#0b1f4d;flex-wrap:wrap;margin:-16px -16px 12px}.topnav a{color:#fde68a;text-decoration:none;font-weight:800;padding:4px 14px;border-radius:20px;border:1px solid #fde68a55;font-size:15px}.topnav a.on{background:#fde68a;color:#0b1f4d}.foot{text-align:center;font-size:12px;color:#3c5266;margin-top:10px}
 </style></head><body>
-<div class="topnav"><select aria-label="בחירת עיר" style="font:inherit;font-weight:800;font-size:15px;padding:4px 10px;border-radius:20px;border:0;background:#fde68a;color:#0b1f4d;cursor:pointer" onchange="location.href=this.value"><option value="../../minyan/">📍 בת ים</option><option value="./" selected>📍 חולון</option></select><a href="../">🗓️ ימי החול</a><a href="../batei-knesset/">🕍 בתי כנסת</a><a class="on" href="./">🔎 מצא מניין</a></div>
+<div class="topnav"><select aria-label="בחירת עיר" style="font:inherit;font-weight:800;font-size:15px;padding:4px 10px;border-radius:20px;border:0;background:#fde68a;color:#0b1f4d;cursor:pointer" onchange="location.href=this.value+(window.cityState?cityState():'')"><option value="../../minyan/">📍 בת ים</option><option value="./" selected>📍 חולון</option></select><a href="../">🗓️ ימי החול</a><a href="../batei-knesset/">🕍 בתי כנסת</a><a class="on" href="./">🔎 מצא מניין</a></div>
 <h1>🕍 אני מחפש מניין</h1>
 <div class="sub" id="ttl"></div>
 <div class="zm" id="zm"></div>
@@ -107,6 +107,8 @@ function showZm(){const now=new Date(),[y,m,d]=ymdIL(now),z=zmanim(y,m,d),A=z.al
   rows.map(([n,t,al])=>'<div class="zr'+(t<now?' done':'')+'"><span>'+n+'</span><span class="zt">'+altS(t,al)+fmt(t)+'</span></div>').join('')+
   (note?'<div class="zn">'+note+'</div>':'')+(hasAlt?'<div class="zn">'+(leg.length==1&&leg[0].endsWith(MP)?'(בסוגריים – '+leg[0]+')':'(בסוגריים – חישוב לפי מעלות)<br>'+leg.join('<br>'))+'</div>':'');}
 {const [a,b,c]=ymdIL(new Date());if(a*1e4+b*100+c>20270220)document.getElementById('shovavim').remove();}showZm();setInterval(showZm,60000);document.getElementById('ttl').textContent=D.title;
-document.getElementById('sel').addEventListener('change',show);
-fill();setInterval(()=>{fill();show();},60000);
+document.getElementById('sel').addEventListener('change',()=>{const v=document.getElementById('sel').value;history.replaceState(null,'',v?'#m='+encodeURIComponent(v):location.pathname+location.search);show();});
+fill();{const m=/[#&]m=([^&]+)/.exec(location.hash),sel=document.getElementById('sel');if(m){sel.value=decodeURIComponent(m[1]);if(sel.value)show();}}
+function cityState(){const v=document.getElementById('sel').value;return v?'#m='+encodeURIComponent(v):'';}
+setInterval(()=>{fill();show();},60000);
 </script></body></html>
