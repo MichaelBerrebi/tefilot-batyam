@@ -98,10 +98,15 @@ function showZm(){const now=new Date(),[y,m,d]=ymdIL(now),z=zmanim(y,m,d),A=z.al
  else if(now<z.tzet){head='זמני הערב';rows=[['שקיעה',z.shkia,A.shkia],['סוף זמן מנחה בדיעבד',A.minchaEnd],['צאת הכוכבים',z.tzet,A.tzet]];note='צאת הכוכבים – 13.5 דקות זמניות אחרי השקיעה (היום '+(Math.floor(z.tzet/6e4)-Math.floor(z.shkia/6e4))+' דק׳) · דקה זמנית = 1/60 משעה זמנית';}
  else{head='זמני הלילה';rows=[['חצות הלילה',z.chatzotLayla],['עלות השחר (מחר)',z.alot2,A2.alot]];}
  const altS=(t,al)=>{const v=(al||[]).filter(([l,x])=>fmt(x)!=fmt(t)).map(([l,x])=>(l?l+' ':'')+'<bdi dir="ltr">'+fmt(x)+'</bdi>');return v.length?'<bdi class="za" dir="rtl">('+v.join(' · ')+')</bdi>':'';};
- const hasAlt=rows.some(r=>altS(r[1],r[2]));
+ const MP='לפי נץ ושקיעה מישוריים',LG=new Map([[A.alot,'עלות השחר 16.1 מעלות ולחומרא 19.8 מעלות'],[A2.alot,'עלות השחר 16.1 מעלות ולחומרא 19.8 מעלות'],[A.netz,'נץ מישורי'],
+  [A.shmaMGA,'סוף זמן ק"ש מג"א לחומרא – מעלות השחר 19.8 מעלות עד צאת הכוכבים 6.5 מעלות'],[A.tefMGA,'סוף זמן תפילה מג"א – מעלות השחר עד צאת הכוכבים 16.1 מעלות'],
+  [A.ketana,'מנחה קטנה '+MP],[A.plag,'פלג המנחה '+MP],[A.shkia,'שקיעה מישורית'],[A.tzet,'צאת הכוכבים לדינא 6.5 מעלות']]);
+ const leg=[...new Set(rows.filter(r=>altS(r[1],r[2])).map(r=>LG.get(r[2])).filter(Boolean))];
+ if(rows.some(r=>r[1]===A.minchaEnd))leg.push('סוף זמן מנחה בדיעבד – 13.5 דקות זמניות (מג"א) אחרי שקיעה מישורית');
+ const hasAlt=leg.length;
  document.getElementById('zm').innerHTML='<div class="zh"><span>⏰ '+head+' – בת ים</span><span>'+fmt(now)+'</span></div>'+
   rows.map(([n,t,al])=>'<div class="zr'+(t<now?' done':'')+'"><span>'+n+'</span><span class="zt">'+altS(t,al)+fmt(t)+'</span></div>').join('')+
-  (note?'<div class="zn">'+note+'</div>':'')+(hasAlt?'<div class="zn">בסוגריים – חישוב לפי מעלות: עלות השחר 16.1 מעלות (לחומרא 19.8 מעלות), צאת הכוכבים לדינא 6.5 מעלות, נץ ושקיעה מישוריים</div>':'');}
+  (note?'<div class="zn">'+note+'</div>':'')+(hasAlt?'<div class="zn">(בסוגריים – חישוב לפי מעלות)<br>'+leg.join('<br>')+'</div>':'');}
 {const [a,b,c]=ymdIL(new Date());if(a*1e4+b*100+c>20270220)document.getElementById('shovavim').remove();}showZm();setInterval(showZm,60000);document.getElementById('ttl').textContent=D.title;
 document.getElementById('sel').addEventListener('change',show);
 fill();setInterval(()=>{fill();show();},60000);
