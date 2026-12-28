@@ -35,7 +35,7 @@ jobs:
           git add -A holon _build/holon
           git diff --cached --quiet && exit 0
           git commit -q -m "Rebuild Holon pages"
-          git push -q
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
       - name: Trigger Pages build
         env:
           GH_TOKEN: ${{ github.token }}
