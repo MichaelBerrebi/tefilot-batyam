@@ -29,7 +29,7 @@ li:last-child{border-bottom:0}
 .zm .zr:first-of-type{border-top:0}
 .zm .zt{font-weight:700;font-size:21px;color:#f4c430;direction:ltr}
 .zm .zr.done{opacity:.5}.zm .zr.done .zt{color:#fff}
-.zm .zn{font-size:12px;color:#cfe0ee}.foot{text-align:center;font-size:12px;color:#3c5266;margin-top:10px}
+.zm .zn{font-size:13px;color:#cfe0ee;text-align:center;margin-top:6px}.foot{text-align:center;font-size:12px;color:#3c5266;margin-top:10px}
 </style></head><body>
 <h1>🕍 אני מחפש מניין</h1>
 <div class="sub" id="ttl"></div>
@@ -77,18 +77,18 @@ function zmanim(y,m,d){const add=(dt,min)=>new Date(dt.getTime()+min*6e4);
   shmaMGA:add(r,2.4*sh),shmaGRA:add(r,3*sh),tefMGA:add(r,3.6*sh),tefGRA:add(r,4*sh),chatzot:chz,gedola:add(chz,Math.max(30,sh/2)),
   ketana:add(r,9.5*sh),plag:add(tz,-1.25*sh),shkia:s,tzet:tz,chatzotLayla:new Date((s.getTime()+r2.getTime())/2),alot2:add(r2,-1.2*(sunEv(y2,m2,d2,-1.2,false)-r2)/12/6e4)};}
 const fmt=d=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
-function showZm(){const now=new Date(),[y,m,d]=ymdIL(now),z=zmanim(y,m,d);let rows,head;
+function showZm(){const now=new Date(),[y,m,d]=ymdIL(now),z=zmanim(y,m,d);let rows,head,note='';
  if(now<z.alot){const pv=new Date(Date.UTC(y,m-1,d-1)),zp=zmanim(pv.getUTCFullYear(),pv.getUTCMonth()+1,pv.getUTCDate());
-  head='זמני הלילה';rows=[['חצות הלילה',zp.chatzotLayla],['עלות השחר',z.alot],['זמן טלית ותפילין',z.tallit],['הנץ החמה',z.netz]];}
- else if(now<z.netz){head='זמני השחר';rows=[['עלות השחר',z.alot],['זמן טלית ותפילין',z.tallit],['הנץ החמה',z.netz]];}
- else if(now<z.tefGRA){head='זמני הבוקר';rows=[['סוף זמן ק"ש – מג"א',z.shmaMGA],['סוף זמן ק"ש – גר"א',z.shmaGRA],['סוף זמן תפילה – מג"א',z.tefMGA],['סוף זמן תפילה – גר"א',z.tefGRA]];}
+  head='זמני הלילה';rows=[['חצות הלילה',zp.chatzotLayla],['עלות השחר',z.alot],['זמן טלית ותפילין',z.tallit],  ['הנץ החמה',z.netz]];note='זמן טלית ותפילין – ״משיכיר״, כשהשחר מאיר מספיק כדי להבחין';}
+ else if(now<z.netz){head='זמני השחר';rows=[['עלות השחר',z.alot],['זמן טלית ותפילין',z.tallit],['הנץ החמה',z.netz]];note='זמן טלית ותפילין – ״משיכיר״, כשהשחר מאיר מספיק כדי להבחין';}
+ else if(now<z.tefGRA){head='זמני הבוקר';rows=[['סוף זמן ק"ש – מג"א',z.shmaMGA],['סוף זמן ק"ש – גר"א',z.shmaGRA],['סוף זמן תפילה – מג"א',z.tefMGA],['סוף זמן תפילה – גר"א',z.tefGRA]];note='גר"א – היום נמדד מהנץ עד השקיעה · מג"א – מעלות השחר עד צאת הכוכבים';}
  else if(now<z.ketana){head='זמני הצהריים';rows=[['חצות היום',z.chatzot],['מנחה גדולה',z.gedola]];}
  else if(now<z.plag){head='זמני מנחה';rows=[['מנחה קטנה',z.ketana],['פלג המנחה',z.plag]];}
- else if(now<z.tzet){head='זמני הערב';rows=[['שקיעה',z.shkia],['צאת הכוכבים',z.tzet]];}
+ else if(now<z.tzet){head='זמני הערב';rows=[['שקיעה',z.shkia],['צאת הכוכבים',z.tzet]];note='צאת הכוכבים – כ־13 דקות אחרי השקיעה';}
  else{head='זמני הלילה';rows=[['חצות הלילה',z.chatzotLayla],['עלות השחר (מחר)',z.alot2]];}
  document.getElementById('zm').innerHTML='<div class="zh"><span>⏰ '+head+' – בת ים</span><span>'+fmt(now)+'</span></div>'+
   rows.map(([n,t])=>'<div class="zr'+(t<now?' done':'')+'"><span>'+n+'</span><span class="zt">'+fmt(t)+'</span></div>').join('')+
-  '<div class="zn">שעות זמניות לפי הגר"א · מג"א לפי 72 דק׳ זמניות · צה"כ 13.5 דק׳ זמניות</div>';}
+  (note?'<div class="zn">'+note+'</div>':'');}
 showZm();setInterval(showZm,60000);document.getElementById('ttl').textContent=D.title;
 document.getElementById('sel').addEventListener('change',show);
 fill();setInterval(()=>{fill();show();},60000);
