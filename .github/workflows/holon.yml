@@ -1,0 +1,42 @@
+# Rebuilds the Holon pages when the Holon schedule source is updated (e.g. from the admin page).
+name: Rebuild Holon pages
+on:
+  push:
+    branches: [main]
+    paths: ['_build/holon/weekdays-holon.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: holon-build
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Jerusalem
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pyluach
+      - name: Build
+        working-directory: _build
+        run: |
+          ln -s .. site
+          python holon-data.py
+          python build-holon.py
+          rm site
+      - name: Commit
+        run: |
+          git config user.name "holon-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A holon _build/holon
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Rebuild Holon pages"
+          git push -q
+      - name: Trigger Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || true

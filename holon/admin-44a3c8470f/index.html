@@ -1,0 +1,120 @@
+<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>עדכון זמני תפילות – חולון</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#eef3f7;color:#1d2b3a}
+.hd{background:linear-gradient(135deg,#0d3b66,#1e5a8a);color:#fff;padding:14px 16px;text-align:center}.hd h1{margin:0;font-size:24px}.hd div{color:#fde68a;font-size:14px;margin-top:3px}
+main{max-width:900px;margin:0 auto;padding:14px}.card{background:#fff;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.12);padding:14px 16px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:19px;color:#0d3b66}p,li{line-height:1.6}textarea{width:100%;min-height:300px;font:15px/1.5 "Segoe UI",Arial,sans-serif;border:2px solid #0d3b66;border-radius:10px;padding:10px;direction:rtl}
+input{font:inherit;padding:9px 12px;border:2px solid #0d3b66;border-radius:10px;width:100%;direction:ltr}
+button{font:inherit;font-weight:800;font-size:16px;padding:9px 18px;border-radius:22px;border:2px solid #0d3b66;background:#fff;color:#0d3b66;cursor:pointer;margin:6px 0 0 6px}
+button.p{background:#0d3b66;color:#fff}button.ok{background:#15803d;border-color:#15803d;color:#fff}button:disabled{opacity:.5;cursor:default}
+.hide{display:none}.err{color:#b91c1c;font-weight:700}.muted{color:#5a6f82;font-size:14px}
+.sec{margin:12px 0}.sec h3{margin:0;background:#0d3b66;color:#fde68a;border-radius:10px 10px 0 0;padding:6px 12px;font-size:18px}.sec .b{border:1px solid #cdd8e1;border-top:0;border-radius:0 0 10px 10px;padding:6px 12px}
+.t{font-weight:800;color:#0d3b66;margin-top:6px}.e{padding:2px 0}.add{color:#15803d;font-weight:700}.add:before{content:"＋ "}.del{color:#b91c1c;text-decoration:line-through}.del:before{content:"－ "}
+.w{background:#fff4e0;border-right:5px solid #e07a1f;border-radius:10px;padding:8px 12px;margin:8px 0}.w li{font-size:14.5px}
+.st{font-size:17px;font-weight:700;padding:10px 12px;border-radius:10px;background:#e0e7ff;color:#1e3a8a}.st.good{background:#dcfce7;color:#166534}.st.bad{background:#fee2e2;color:#991b1b}
+code{background:#eef3f7;padding:1px 5px;border-radius:5px}
+</style></head><body>
+<div class="hd"><h1>🕍 עדכון זמני תפילות – חולון</h1><div>עמוד ניהול · איגוד הרבנים והקהילות בחולון</div></div>
+<main>
+<div id="lock" class="card"><h2>🔒 כניסה</h2><p>העמוד מיועד למנהל רשימת התפילות בחולון בלבד. הזן את מפתח הגישה האישי:</p>
+<input id="key" type="password" autocomplete="off" placeholder="github_pat_…"><button class="p" id="login">כניסה</button><div id="lerr" class="err"></div></div>
+
+<div id="app" class="hide">
+<div class="card"><h2>1. הדבקת העדכון</h2>
+<p class="muted">אפשר להדביק את <b>הרשימה המלאה</b> כפי שהיא נשלחת בוואטסאפ, או רק <b>חלק ממנה</b> – למשל רק את ״📌 תפילת ערבית מאוחרת״. רק החלקים שמופיעים בהדבקה יוחלפו; השאר יישארו כמו שהם.<br>
+כל חלק מתחיל בכותרת (תפילת שחרית / תפילת מנחה גדולה / תפילת מנחה / תפילת ערבית מאוחרת), אחריה שעה (<code>*06:15*</code> או <code>*נץ החמה:*</code>) ומתחתיה שורה לכל בית כנסת: <code>'שם בית הכנסת' רחוב מספר.</code></p>
+<textarea id="txt" placeholder="📌 *תפילת ערבית מאוחרת*&#10;&#10;*20:00*&#10;'בית דוד' ברקת 19.&#10;'מגן דוד' הופיין 17."></textarea>
+<button class="p" id="parse">פענוח והצגה לאישור</button><button id="loadcur">טעינת הרשימה הנוכחית לעריכה</button><button id="logout" class="muted" style="float:left;border:0">יציאה</button></div>
+
+<div id="prev" class="card hide"><h2>2. בדיקה ואישור</h2><div id="sum"></div><div id="warn"></div><div id="secs"></div>
+<button class="ok" id="approve">✔ אישור ופרסום</button><button id="cancel">ביטול</button></div>
+
+<div id="done" class="card hide"><h2>3. פרסום</h2><div id="status" class="st"></div>
+<p class="muted">העמודים: <a href="../" target="_blank">ימי החול</a> · <a href="../minyan/" target="_blank">מצא מניין</a> · <a href="../batei-knesset/" target="_blank">בתי כנסת</a></p><button id="again">עדכון נוסף</button></div>
+</div>
+</main>
+<script>
+const REPO='MichaelBerrebi/tefilot-batyam',PATH='_build/holon/weekdays-holon.txt',API='https://api.github.com/repos/'+REPO;
+const CATS=[['sh','תפילת שחרית'],['mi_gedola','תפילת מנחה גדולה'],['mi_shkia','תפילת מנחה'],['ar_late','תפילת ערבית מאוחרת']];
+const $=id=>document.getElementById(id);let KEY=null,CUR=null,SHA=null,SYN=[],NEXT=null;
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const b64e=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(r);};
+const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function gh(path,opt={}){const r=await fetch(API+path,{...opt,headers:{Authorization:'Bearer '+KEY,Accept:'application/vnd.github+json',...(opt.headers||{})}});
+ if(!r.ok){const e=new Error(r.status+' '+(await r.text()).slice(0,200));e.status=r.status;throw e;}return r.json();}
+async function getFile(p){const j=await gh('/contents/'+p+'?ref=main&t='+Date.now());return [b64d(j.content),j.sha];}
+
+// ---------- parsing (output is canonical text that _build/holon-data.py reads)
+const nk=s=>s.replace(/[^\u05d0-\u05ea ]/g,'').replace(/\s+/g,' ').trim();
+const norm=s=>s.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').replace(/[׳’‘`´]/g,"'").replace(/[״“”„]/g,'"').replace(/\u00a0/g,' ');
+function catOf(line){const c=nk(line.replace(/^[\s*📌]+/u,''));if(!c.startsWith('תפילת'))return null;
+ if(c.startsWith('תפילת שחרית'))return 'sh';if(c.startsWith('תפילת מנחה גדולה'))return 'mi_gedola';if(c.startsWith('תפילת ערבית'))return 'ar_late';if(c.startsWith('תפילת מנחה'))return 'mi_shkia';return null;}
+function parse(text){const secs={},bad=[],ign=[];let cat=null,t=null;
+ for(const raw of norm(text).split(/\r?\n/)){const s=raw.trim();if(!s)continue;
+  const c=catOf(s);if(c){cat=c;t=null;secs[c]=secs[c]||[];continue;}
+  const tl=s.replace(/[*\s]/g,'').replace(/:$/,'');let m;
+  if(/^(נץהחמה|הנץ|תפילהבנץ|נץ)$/.test(tl)){t='netz';continue;}
+  if((m=/^(\d{1,2}):(\d{2})$/.exec(tl))){t=String(+m[1]).padStart(2,'0')+':'+m[2];continue;}
+  const e=s.replace(/^[-•*\s]+/,'').replace(/[*\s]+$/,'');
+  if((m=/^(כולל\s+)?'(.+?)'\s+(.+?)\s+(\d+)\.?$/.exec(e))){
+   if(!cat){bad.push(s+' – לא מופיעה לפני כן כותרת (תפילת שחרית / מנחה / ערבית)');continue;}
+   if(!t){bad.push(s+' – לא מופיעה לפני כן שעה');continue;}
+   if(t==='netz'&&cat!=='sh'){bad.push(s+' – ״נץ החמה״ אפשרי רק בשחרית');continue;}
+   secs[cat].push({t,kolel:!!m[1],name:m[2].trim(),st:m[3].trim(),num:m[4]});continue;}
+  if(/^(כולל\s+)?'/.test(e))bad.push(s+" – לא זוהו שם, רחוב ומספר בית (דוגמה: 'מגן דוד' הופיין 17.)");else ign.push(s);}
+ for(const k in secs)if(!secs[k].length)delete secs[k];
+ return {secs,bad,ign};}
+function tkey(t){if(t==='netz')return -1;const m=+t.slice(0,2)*60+ +t.slice(3);return m<180?m+1440:m;}
+function sectionText(cat,items){let out='📌 *'+CATS.find(c=>c[0]==cat)[1]+'*\n';
+ for(const t of [...new Set(items.map(i=>i.t))].sort((a,b)=>tkey(a)-tkey(b))){out+='\n'+(t==='netz'?'*נץ החמה:*':'*'+t+'*')+'\n';
+  for(const i of items.filter(i=>i.t===t))out+=(i.kolel?'כולל ':'')+"'"+i.name+"' "+i.st+' '+i.num+'.\n';}
+ return out;}
+function splitCurrent(text){const pre=text.split(/\n(?=📌)/)[0];return {pre:pre.startsWith('📌')?'':pre.trim(),secs:parse(text).secs};}
+const lab=t=>t==='netz'?'נץ החמה':t,line=i=>(i.kolel?'כולל ':'')+"'"+i.name+"' "+i.st+' '+i.num,id=i=>i.t+'|'+nk(line(i));
+
+// ---------- UI
+async function login(k){KEY=k.trim();$('lerr').textContent='';
+ try{[CUR,SHA]=await getFile(PATH);SYN=JSON.parse((await getFile('_build/holon/synagogues.json'))[0]);}
+ catch(e){KEY=null;localStorage.removeItem('holonKey');$('lerr').textContent=[401,403,404].includes(e.status)?'המפתח אינו תקין או שאין לו הרשאה.':'שגיאה בחיבור: '+e.message;$('lock').classList.remove('hide');$('app').classList.add('hide');return;}
+ localStorage.setItem('holonKey',KEY);$('lock').classList.add('hide');$('app').classList.remove('hide');}
+$('login').onclick=()=>login($('key').value);$('key').onkeydown=e=>{if(e.key=='Enter')login($('key').value);};
+$('logout').onclick=()=>{localStorage.removeItem('holonKey');location.reload();};
+$('loadcur').onclick=()=>{const c=splitCurrent(CUR).secs;$('txt').value=CATS.filter(([k])=>c[k]).map(([k])=>sectionText(k,c[k])).join('\n');};
+$('cancel').onclick=()=>{$('prev').classList.add('hide');NEXT=null;};
+$('again').onclick=()=>{$('done').classList.add('hide');$('txt').value='';$('txt').focus();};
+$('parse').onclick=()=>{const p=parse($('txt').value),cur=splitCurrent(CUR),W=p.bad.map(b=>'<li class="err">'+E(b)+'</li>');
+ const cats=CATS.filter(([c])=>p.secs[c]);
+ if(!cats.length)W.unshift('<li class="err">לא נמצא אף חלק לעדכון. ודא שיש כותרת כמו ״📌 *תפילת שחרית*״, שעה ושורות של בתי כנסת.</li>');
+ const names=new Set(SYN.flatMap(s=>[s.name,...s.aka]).map(x=>nk(x.replace(/^כולל /,''))));
+ let html='',adds=0,dels=0;const merged={...cur.secs};
+ for(const [c,title] of cats){const nw=p.secs[c],old=cur.secs[c]||[],oi=new Set(old.map(id)),ni=new Set(nw.map(id));merged[c]=nw;
+  html+='<div class="sec"><h3>'+title+'</h3><div class="b">';
+  for(const t of [...new Set([...nw,...old].map(i=>i.t))].sort((a,b)=>tkey(a)-tkey(b))){html+='<div class="t">'+lab(t)+'</div>';
+   for(const i of nw.filter(i=>i.t===t)){const a=!oi.has(id(i));adds+=a;html+='<div class="e'+(a?' add':'')+'">'+E(line(i))+'</div>';
+    if(!names.has(nk(i.name)))W.push('<li>'+E(i.name)+' ('+E(i.st+' '+i.num)+') – בית כנסת שלא מופיע ברשימה. הוא יתווסף, אך בלי מיקום במפה עד שיעודכן.</li>');}
+   for(const i of old.filter(i=>i.t===t&&!ni.has(id(i)))){dels++;html+='<div class="e del">'+E(line(i))+'</div>';}}
+  html+='</div></div>';}
+ const W2=[...new Set(W)];
+ if(p.ign.length)W2.push('<li class="muted">שורות שלא נקראו (כותרות, קישורים, הערות – זה תקין): '+p.ign.slice(0,12).map(E).join(' · ')+(p.ign.length>12?' …':'')+'</li>');
+ const kept=CATS.filter(([c])=>!p.secs[c]&&cur.secs[c]).map(c=>c[1]);
+ $('sum').innerHTML=cats.length?'<p>יעודכנו: <b>'+cats.map(c=>c[1]).join(', ')+'</b>'+(kept.length?' · ללא שינוי: '+kept.join(', '):'')+'<br><span class="add">'+adds+' שורות חדשות/שהשתנו</span> · <span class="del">'+dels+' שורות שיוסרו</span></p>':'';
+ if(p.bad.length)$('sum').innerHTML+='<p class="err">יש לתקן את השורות המסומנות באדום ולפענח שוב לפני הפרסום.</p>';
+ if(cats.length&&!adds&&!dels)$('sum').innerHTML+='<p class="muted">אין שינויים לעומת הרשימה הנוכחית.</p>';
+ $('warn').innerHTML=W2.length?'<div class="w"><b>⚠️ לתשומת לב</b><ul>'+W2.join('')+'</ul></div>':'';
+ $('secs').innerHTML=html;$('approve').disabled=!cats.length||p.bad.length>0||(!adds&&!dels);
+ NEXT=cats.length?[cur.pre,...CATS.filter(([c])=>merged[c]&&merged[c].length).map(([c])=>sectionText(c,merged[c]))].filter(Boolean).join('\n\n').trim()+'\n':null;
+ $('prev').classList.remove('hide');$('prev').scrollIntoView({behavior:'smooth'});};
+$('approve').onclick=async()=>{if(!NEXT)return;$('approve').disabled=true;const st=$('status');$('done').classList.remove('hide');st.className='st';st.textContent='⏳ שומר את העדכון…';
+ try{const r=await gh('/contents/'+PATH,{method:'PUT',body:JSON.stringify({message:'עדכון זמני תפילות חולון (עמוד ניהול)',content:b64e(NEXT),sha:SHA,branch:'main'})});
+  SHA=r.content.sha;CUR=NEXT;$('prev').classList.add('hide');st.textContent='⏳ העדכון נשמר. העמודים נבנים מחדש – זה לוקח כ-2 דקות…';watch(r.commit.sha);}
+ catch(e){st.className='st bad';st.textContent=e.status==409?'הרשימה עודכנה בינתיים ממקום אחר. רענן את העמוד ונסה שוב.':'השמירה נכשלה: '+e.message;$('approve').disabled=false;}};
+async function watch(sha){const st=$('status'),t0=Date.now();
+ for(;;){await new Promise(r=>setTimeout(r,15000));let run;
+  try{run=(await gh('/actions/runs?head_sha='+sha)).workflow_runs[0];}catch(e){st.className='st good';st.textContent='✔ העדכון נשמר. העמודים יתעדכנו תוך כ-3 דקות (רענן אותם).';return;}
+  if(run&&run.status==='completed'){if(run.conclusion==='success'){st.className='st good';st.textContent='✔ העדכון פורסם! בעוד כדקה הוא יופיע בעמודים (אם לא – רענן).';}
+   else{st.className='st bad';st.textContent='הבנייה נכשלה. הרשימה נשמרה, אך העמודים לא עודכנו – יש לפנות למנהל האתר.';}return;}
+  if(Date.now()-t0>8*60000){st.textContent='העדכון נשמר, אך הבנייה מתעכבת. בדוק את העמודים בעוד כמה דקות.';return;}}}
+{const m=/[#&]k=([^&]+)/.exec(location.hash);if(m){history.replaceState(null,'',location.pathname);login(decodeURIComponent(m[1]));}
+ else if(localStorage.getItem('holonKey'))login(localStorage.getItem('holonKey'));}
+</script></body></html>
