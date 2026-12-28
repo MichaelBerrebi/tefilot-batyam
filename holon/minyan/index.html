@@ -97,7 +97,7 @@ function showZm(){const now=new Date(),[y,m,d]=ymdIL(now),z=zmanim(y,m,d),A=z.al
  else if(now<z.plag){head='זמני מנחה';rows=[['מנחה קטנה',z.ketana,A.ketana],['פלג המנחה',z.plag,A.plag]];}
  else if(now<z.tzet){head='זמני הערב';rows=[['שקיעה',z.shkia,A.shkia],['סוף זמן מנחה בדיעבד',A.minchaEnd],['צאת הכוכבים',z.tzet,A.tzet]];note='צאת הכוכבים – 13.5 דקות זמניות אחרי השקיעה (היום '+(Math.floor(z.tzet/6e4)-Math.floor(z.shkia/6e4))+' דק׳) · דקה זמנית = 1/60 משעה זמנית';}
  else{head='זמני הלילה';rows=[['חצות הלילה',z.chatzotLayla],['עלות השחר (מחר)',z.alot2,A2.alot]];}
- const altS=(t,al)=>{const v=(al||[]).filter(([l,x])=>fmt(x)!=fmt(t)).map(([l,x])=>(l?l+' ':'')+'<bdi dir="ltr">'+fmt(x)+'</bdi>');return v.length?'<bdi class="za" dir="rtl">('+v.join(' · ')+')</bdi>':'';};
+ const altS=(t,al)=>{const v=(al||[]).filter(([l,x])=>fmt(x)!=fmt(t)).map(([l,x])=>(l?l+' ':'')+'<bdi dir="ltr">'+fmt(x)+'</bdi>');return v.length?'<bdi class="za" dir="rtl">('+v.join(' · ')+')</bdi> ':'';};
  const MP='לפי נץ ושקיעה מישוריים',LG=new Map([[A.alot,'עלות השחר 16.1 מעלות ולחומרא 19.8 מעלות'],[A2.alot,'עלות השחר 16.1 מעלות ולחומרא 19.8 מעלות'],[A.netz,'נץ מישורי'],
   [A.shmaMGA,'סוף זמן ק"ש מג"א לחומרא – מעלות השחר 19.8 מעלות עד צאת הכוכבים 6.5 מעלות'],[A.tefMGA,'סוף זמן תפילה מג"א – מעלות השחר עד צאת הכוכבים 16.1 מעלות'],
   [A.ketana,'מנחה קטנה ופלג המנחה '+MP],[A.plag,'מנחה קטנה ופלג המנחה '+MP],[A.shkia,'שקיעה מישורית'],[A.tzet,'צאת הכוכבים לדינא 6.5 מעלות']]);
