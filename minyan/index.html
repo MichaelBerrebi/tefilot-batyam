@@ -39,9 +39,11 @@ li:last-child{border-bottom:0}
 <div class="now" id="now"></div>
 </div>
 <div id="res"></div>
-<div class="info"><div class="ih">🔥 ימי השובבי"ם ת"ת</div>
-<p>השבוע, עם קריאת פרשת שמות, מתחילים ימי השובבי"ם – ראשי התיבות של הפרשיות <b>ש</b>מות, <b>ו</b>ארא, <b>ב</b>א, <b>ב</b>שלח, <b>י</b>תרו, <b>מ</b>שפטים. בשנה מעוברת, כמו השנה (תשפ"ז), מצטרפות גם <b>ת</b>רומה ו<b>ת</b>צוה – ״שובבי"ם ת"ת״.</p>
-<p>השם רומז לפסוק ״שׁוּבוּ בָּנִים שׁוֹבָבִים״ (ירמיהו ג, כב). אלה ימים מסוגלים לתשובה ולתיקון: נוהגים להרבות בהם בתורה, בתפילה ובצדקה, ויש הנוהגים בתעניות ובתיקונים מיוחדים.</p></div>
+<div class="info" id="shovavim"><div class="ih">🔥 השובבי"ם ת"ת</div>
+<p>השבוע מתחילים תיקוני <b>שובבי"ם ת"ת</b> (ראשי תיבות של שמות, וארא, בא, בשלח, יתרו, משפטים, תרומה ותצוה).</p>
+<p>רומז לפסוק ״שׁוּבוּ בָּנִים שׁוֹבָבִים״ (ירמיהו ג, כב).</p>
+<p>ימים אלו מסוגלים לתשובה ולתיקון פגם היסוד, לכן נוהגים להרבות בהם בתורה, בתפילה ובצדקה.</p>
+<p>יש הנוהגים בתעניות ובתיקונים מיוחדים, לפי כוחו ויכולתו.</p></div>
 <div class="nav"><a href="../">כל זמני ימי החול</a><a href="../shabbat/">זמני שבת</a></div>
 <div class="foot">יש לוודא את הזמנים מול בית הכנסת · הזמנים מתעדכנים לפי ההודעות שמתקבלות</div>
 <script>
@@ -92,7 +94,7 @@ function showZm(){const now=new Date(),[y,m,d]=ymdIL(now),z=zmanim(y,m,d);let ro
  document.getElementById('zm').innerHTML='<div class="zh"><span>⏰ '+head+' – בת ים</span><span>'+fmt(now)+'</span></div>'+
   rows.map(([n,t])=>'<div class="zr'+(t<now?' done':'')+'"><span>'+n+'</span><span class="zt">'+fmt(t)+'</span></div>').join('')+
   (note?'<div class="zn">'+note+'</div>':'');}
-showZm();setInterval(showZm,60000);document.getElementById('ttl').textContent=D.title;
+{const [a,b,c]=ymdIL(new Date());if(a*1e4+b*100+c>20270220)document.getElementById('shovavim').remove();}showZm();setInterval(showZm,60000);document.getElementById('ttl').textContent=D.title;
 document.getElementById('sel').addEventListener('change',show);
 fill();setInterval(()=>{fill();show();},60000);
 </script></body></html>
