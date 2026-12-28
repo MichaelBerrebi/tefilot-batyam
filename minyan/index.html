@@ -78,7 +78,9 @@ function zmanim(y,m,d){const add=(dt,min)=>new Date(dt.getTime()+min*6e4);
   ketana:add(r,9.5*sh),plag:add(tz,-1.25*sh),shkia:s,tzet:tz,chatzotLayla:new Date((s.getTime()+r2.getTime())/2),alot2:add(r2,-1.2*(sunEv(y2,m2,d2,-1.2,false)-r2)/12/6e4)};}
 const fmt=d=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
 function showZm(){const now=new Date(),[y,m,d]=ymdIL(now),z=zmanim(y,m,d);let rows,head;
- if(now<z.netz){head='זמני השחר';rows=[['עלות השחר',z.alot],['זמן טלית ותפילין',z.tallit],['הנץ החמה',z.netz]];}
+ if(now<z.alot){const pv=new Date(Date.UTC(y,m-1,d-1)),zp=zmanim(pv.getUTCFullYear(),pv.getUTCMonth()+1,pv.getUTCDate());
+  head='זמני הלילה';rows=[['חצות הלילה',zp.chatzotLayla],['עלות השחר',z.alot],['זמן טלית ותפילין',z.tallit],['הנץ החמה',z.netz]];}
+ else if(now<z.netz){head='זמני השחר';rows=[['עלות השחר',z.alot],['זמן טלית ותפילין',z.tallit],['הנץ החמה',z.netz]];}
  else if(now<z.tefGRA){head='זמני הבוקר';rows=[['סוף זמן ק"ש – מג"א',z.shmaMGA],['סוף זמן ק"ש – גר"א',z.shmaGRA],['סוף זמן תפילה – מג"א',z.tefMGA],['סוף זמן תפילה – גר"א',z.tefGRA]];}
  else if(now<z.ketana){head='זמני הצהריים';rows=[['חצות היום',z.chatzot],['מנחה גדולה',z.gedola]];}
  else if(now<z.plag){head='זמני מנחה';rows=[['מנחה קטנה',z.ketana],['פלג המנחה',z.plag]];}
