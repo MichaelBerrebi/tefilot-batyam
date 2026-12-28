@@ -23,10 +23,17 @@ li:last-child{border-bottom:0}
 .empty{text-align:center;padding:20px;color:#3c5266}
 .nav{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
 .nav a{background:#0d3b66;color:#fff;text-decoration:none;padding:8px 14px;border-radius:20px;font-size:15px}
-.foot{text-align:center;font-size:12px;color:#3c5266;margin-top:10px}
+.zm{background:#0d3b66;color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.zm .zh{font-size:14px;color:#cfe0ee;margin-bottom:6px;display:flex;justify-content:space-between}
+.zm .zr{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid rgba(255,255,255,.15);font-size:18px}
+.zm .zr:first-of-type{border-top:0}
+.zm .zt{font-weight:700;font-size:21px;color:#f4c430;direction:ltr}
+.zm .zr.done{opacity:.5}.zm .zr.done .zt{color:#fff}
+.zm .zn{font-size:12px;color:#cfe0ee}.foot{text-align:center;font-size:12px;color:#3c5266;margin-top:10px}
 </style></head><body>
 <h1>🕍 אני מחפש מניין</h1>
 <div class="sub" id="ttl"></div>
+<div class="zm" id="zm"></div>
 <div class="panel">
 <select id="sel"><option value="">אני מחפש מניין…</option></select>
 <div class="now" id="now"></div>
@@ -53,7 +60,34 @@ function show(){const id=document.getElementById('sel').value,res=document.getEl
   x.items.map(i=>'<li><span class="n'+(i.upd?' u':'')+'">'+E(i.name)+'</span>'+(i.addr?' <span class="ad">'+E(i.addr)+'</span>':'')+(i.note?'<span class="x">'+E(i.note)+'</span>':'')+'</li>').join('')+'</ul></div>';}).join('')||'<div class="empty">אין מניינים</div>';
  if(allPast)res.insertAdjacentHTML('afterbegin','<div class="empty">כל המניינים בקטגוריה זו כבר התקיימו היום – אלה הזמנים למחר</div>');
  const f=res.querySelector('.grp:not(.past)');if(f)f.scrollIntoView({behavior:'smooth',block:'nearest'});}
-document.getElementById('ttl').textContent=D.title;
+const LAT=32.017,LON=34.75,R=Math.PI/180;
+function ymdIL(d){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(d).split('-');return [+p[0],+p[1],+p[2]];}
+function sunEv(y,m,d,alt,rise){const J0=Date.UTC(y,m-1,d)/864e5+2440587.5;let t=12;
+ for(let k=0;k<3;k++){const T=(J0+t/24-2451545)/36525;const L0=(280.46646+T*(36000.76983+0.0003032*T))%360,M=357.52911+T*(35999.05029-0.0001537*T),e=0.016708634-T*(0.000042037+0.0000001267*T),Mr=M*R;
+  const C=Math.sin(Mr)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*Mr)*(0.019993-0.000101*T)+Math.sin(3*Mr)*0.000289,om=125.04-1934.136*T,lam=L0+C-0.00569-0.00478*Math.sin(om*R);
+  const eps=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60+0.00256*Math.cos(om*R),dec=Math.asin(Math.sin(eps*R)*Math.sin(lam*R)),yy=Math.tan(eps*R/2)**2,L=L0*R;
+  const E=4/R*(yy*Math.sin(2*L)-2*e*Math.sin(Mr)+4*e*yy*Math.sin(Mr)*Math.cos(2*L)-0.5*yy*yy*Math.sin(4*L)-1.25*e*e*Math.sin(2*Mr));
+  const H=Math.acos((Math.sin(alt*R)-Math.sin(LAT*R)*Math.sin(dec))/(Math.cos(LAT*R)*Math.cos(dec)))/R,noon=720-4*LON-E;t=(rise?noon-4*H:noon+4*H)/60;}
+ return new Date(Date.UTC(y,m-1,d)+t*36e5);}
+function zmanim(y,m,d){const add=(dt,min)=>new Date(dt.getTime()+min*6e4);
+ const r=sunEv(y,m,d,-1.2,true),s=sunEv(y,m,d,-1.2,false),sh=(s-r)/12/6e4;
+ const nx=new Date(Date.UTC(y,m-1,d+1)),[y2,m2,d2]=[nx.getUTCFullYear(),nx.getUTCMonth()+1,nx.getUTCDate()];
+ const r2=sunEv(y2,m2,d2,-1.2,true),tz=add(s,13.5*sh/60),chz=new Date((r.getTime()+s.getTime())/2);
+ return {alot:add(r,-1.2*sh),tallit:sunEv(y,m,d,-11.5,true),netz:sunEv(y,m,d,0.3,true),
+  shmaMGA:add(r,2.4*sh),shmaGRA:add(r,3*sh),tefMGA:add(r,3.6*sh),tefGRA:add(r,4*sh),chatzot:chz,gedola:add(chz,Math.max(30,sh/2)),
+  ketana:add(r,9.5*sh),plag:add(tz,-1.25*sh),shkia:s,tzet:tz,chatzotLayla:new Date((s.getTime()+r2.getTime())/2),alot2:add(r2,-1.2*(sunEv(y2,m2,d2,-1.2,false)-r2)/12/6e4)};}
+const fmt=d=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
+function showZm(){const now=new Date(),[y,m,d]=ymdIL(now),z=zmanim(y,m,d);let rows,head;
+ if(now<z.netz){head='זמני השחר';rows=[['עלות השחר',z.alot],['זמן טלית ותפילין',z.tallit],['הנץ החמה',z.netz]];}
+ else if(now<z.tefGRA){head='זמני הבוקר';rows=[['סוף זמן ק"ש – מג"א',z.shmaMGA],['סוף זמן ק"ש – גר"א',z.shmaGRA],['סוף זמן תפילה – מג"א',z.tefMGA],['סוף זמן תפילה – גר"א',z.tefGRA]];}
+ else if(now<z.ketana){head='זמני הצהריים';rows=[['חצות היום',z.chatzot],['מנחה גדולה',z.gedola]];}
+ else if(now<z.plag){head='זמני מנחה';rows=[['מנחה קטנה',z.ketana],['פלג המנחה',z.plag]];}
+ else if(now<z.tzet){head='זמני הערב';rows=[['שקיעה',z.shkia],['צאת הכוכבים',z.tzet]];}
+ else{head='זמני הלילה';rows=[['חצות הלילה',z.chatzotLayla],['עלות השחר (מחר)',z.alot2]];}
+ document.getElementById('zm').innerHTML='<div class="zh"><span>⏰ '+head+' – בת ים</span><span>'+fmt(now)+'</span></div>'+
+  rows.map(([n,t])=>'<div class="zr'+(t<now?' done':'')+'"><span>'+n+'</span><span class="zt">'+fmt(t)+'</span></div>').join('')+
+  '<div class="zn">שעות זמניות לפי הגר"א · מג"א לפי 72 דק׳ זמניות · צה"כ 13.5 דק׳ זמניות</div>';}
+showZm();setInterval(showZm,60000);document.getElementById('ttl').textContent=D.title;
 document.getElementById('sel').addEventListener('change',show);
 fill();setInterval(()=>{fill();show();},60000);
 </script></body></html>
