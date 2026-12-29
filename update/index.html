@@ -1,0 +1,33 @@
+<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עדכון מהשטח – זמני תפילות</title><meta property="og:title" content="עדכון מהשטח – זמני תפילות"><meta property="og:description" content="שלחו עדכון על זמני מניין בבית הכנסת – טקסט, קישור או תמונה של המודעה">
+<link rel="icon" href="../icons/batyam-192.png"><style>*{box-sizing:border-box}body{font-family:system-ui,"Segoe UI",Arial,sans-serif;background:#eef2f7;color:#0b1f4d;margin:0;font-size:17px;line-height:1.5}
+.top{background:#0b1f4d;color:#fde68a;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}.top a{color:#fde68a;font-weight:700;text-decoration:none}
+main{max-width:640px;margin:auto;padding:14px}h1{font-size:23px;margin:6px 0 4px}.sub{color:#3c5266;font-size:15px;margin-bottom:12px}
+.box{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.1)}.box h2{font-size:18px;margin:0 0 8px}
+label{display:block;font-weight:700;margin:8px 0 4px}textarea,input[type=text],input[type=url],input[type=tel],input[type=password],select{width:100%;font:inherit;padding:9px 11px;border:1px solid #9fb3c8;border-radius:10px;background:#fff}
+textarea{min-height:110px}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1;min-width:90px}
+button{font:inherit;font-weight:800;border:0;border-radius:22px;padding:9px 16px;cursor:pointer;background:#e3e8ef;color:#0b1f4d}button.on,button.pri{background:#0b1f4d;color:#fde68a}button:disabled{opacity:.5}
+.hint{font-size:14px;color:#3c5266}.ok{color:#0a7d32;font-weight:700}.warn{color:#b3540f;font-weight:700}.err{color:#b00020;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{padding:5px 12px;font-size:15px}
+#prev{max-width:100%;max-height:260px;border-radius:10px;margin-top:8px;display:block}.big{width:100%;font-size:19px;padding:12px}
+</style></head><body>
+<div class="top"><a id="back" href="../">→ חזרה לאתר</a><span>📣 עדכון מהשטח</span></div>
+<main>
+<h1>📣 שלחו עדכון על זמני תפילות</h1>
+<div class="sub">ראיתם מודעה חדשה בבית הכנסת, מניין שהשתנה או בוטל? שלחו כאן – טקסט, קישור או צילום של המודעה. העדכון יגיע למנהל העיר לאישור ויתעדכן באתר.</div>
+<div class="box"><label for="city">עיר</label><select id="city"><option value="batyam">בת ים</option><option value="holon">חולון</option></select></div>
+<div class="box"><h2>מה רוצים לשלוח?</h2>
+<div class="tabs"><button data-k="text" class="on">✍️ טקסט</button><button data-k="image">📷 תמונה</button><button data-k="link">🔗 קישור</button></div>
+<div data-p="text"><label for="text">תוכן העדכון</label><textarea id="text" placeholder="לדוגמה: בבית הכנסת אוהל גד – שחרית בימי חול ב-6:00, מנחה 16:25"></textarea><div class="hint">אפשר גם להדביק כאן הודעה שהועברה בוואטסאפ.</div></div>
+<div data-p="image" hidden><label for="img">צילום המודעה</label><input type="file" id="img" accept="image/*"><img id="prev" hidden alt=""><div id="ocrst" class="hint"></div>
+<label for="itext">הסבר (לא חובה)</label><input type="text" id="itext" placeholder="לדוגמה: מודעה חדשה מלוח המודעות"></div>
+<div data-p="link" hidden><label for="link">קישור</label><input type="url" id="link" dir="ltr" placeholder="https://"><div id="linkst" class="hint"></div>
+<label for="ltext">הסבר (לא חובה)</label><input type="text" id="ltext"></div>
+</div>
+<div class="box"><h2>🕍 בית הכנסת</h2><div id="det" class="hint">בית הכנסת יזוהה אוטומטית לפי התוכן.</div><div class="chips" id="cands"></div>
+<div id="pick" hidden><label for="syn">בחרו את בית הכנסת</label><input type="text" id="syn" list="synl" placeholder="התחילו להקליד שם או רחוב"><datalist id="synl"></datalist><div class="hint">לא ברשימה? כתבו את השם והכתובת.</div></div></div>
+<div class="box"><h2>פרטים ליצירת קשר <span class="hint">(לא חובה)</span></h2><label for="nm">שם</label><input type="text" id="nm" autocomplete="name"><label for="ct">טלפון</label><input type="tel" id="ct" dir="ltr" autocomplete="tel"><div class="hint">ישמש רק את מנהל העיר, אם יצטרך לברר פרט בעדכון.</div></div>
+<button class="pri big" id="send">📤 שליחת העדכון</button><div id="st" style="margin-top:10px;text-align:center"></div>
+<p class="hint" style="text-align:center;margin-top:24px">תודה שאתם עוזרים לשמור על זמני התפילות מדויקים 🙏 · <a href="../manage/">כניסת מנהלים</a></p>
+</main>
+<script src="../update/fu.js"></script></body></html>
