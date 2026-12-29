@@ -93,7 +93,7 @@ $('send').onclick=async()=>{const text=kind=='text'?$('text').value.trim():$(kin
  $('send').disabled=true;$('st').className='hint';$('st').textContent='⏳ שולח…';
  try{const r=await fetch(W+'/fu/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({city:city.value,text,link,image:kind=='image'?img:'',ocr:kind=='image'?ocr.slice(0,4000):'',syn:sel.join(' · '),auto:!man.length,name:$('nm').value,contact:$('ct').value})});
   const j=await r.json();if(!j.ok)throw new Error(j.error||r.status);
-  document.querySelector('main').innerHTML='<div class="box" style="text-align:center;margin-top:30px"><div style="font-size:48px">🙏</div><h1>תודה רבה!</h1><p>העדכון התקבל ויועבר לאישור מנהל '+(city.value=='holon'?'חולון':'בת ים')+'.</p><p><a href="./?c='+city.value+'">שליחת עדכון נוסף</a> · <a href="'+(city.value=='holon'?'../holon/':'../')+'">חזרה לאתר</a></p></div>'}
+  document.querySelector('main').innerHTML='<div class="box" style="text-align:center;margin-top:30px"><div style="font-size:48px">🙏</div><h1>תודה רבה!</h1><p>העדכון התקבל ויועבר לאישור מנהל '+(city.value=='holon'?'חולון':'בת ים')+'.</p><p><a href="./?c='+city.value+'">שליחת עדכון נוסף</a> · <a href="'+(city.value=='holon'?'../holon/':'../')+'">חזרה לאתר</a></p><p style="margin-top:14px"><a href="https://chat.whatsapp.com/LafdzzRMqi34JExc8g8ijt" target="_blank" rel="noopener">💬 הצטרפות לקבוצת הוואטסאפ</a> · <a href="https://whatsapp.com/channel/0029VaEn5iG8aKvRUgzsKo2m" target="_blank" rel="noopener">📢 ערוץ העדכונים</a></p></div>'}
  catch(e){$('send').disabled=false;$('st').className='err';$('st').textContent='השליחה נכשלה ('+e.message+') – נסו שוב'}};
 back();fillList();show();
 '''
@@ -179,9 +179,9 @@ print('update + manage built ·', {k: len(v) for k, v in DATA.items()})
 LUACH = [
     ('🏫', 'אתר ישיבה', 'לוח שנה עברי-לועזי, זמני היום ושבתות לפי עיר', [('לוח שנה', 'https://www.yeshiva.org.il/calendar'), ('זמני שבתות – בת ים', 'https://www.yeshiva.org.il/calendar/shabatot?place=%D7%91%D7%AA%20%D7%99%D7%9D')]),
     ('🕯️', 'לוח אור החיים', 'הלוח שלפיו מחושבים הזמנים באתר (ת"א והסביבה)', [('זמני היום – תל אביב', 'https://maor.orhachaim.org/?cal_city=IL-Tel%20Aviv'), ('לוח שנה', 'https://orhachaim.co.il/%D7%9C%D7%95%D7%97-%D7%A9%D7%A0%D7%94/')]),
-    ('📜', 'כבר רחמים', '', None),
-    ('🌌', 'חזון שמים', '', None),
-    ('📖', 'עיתים לבינה', '', None),
+    ('📜', 'כסא רחמים', 'לוח השנה של ישיבת כסא רחמים', [('לוח שנה תשפ״ו', 'https://ykr.org.il/%D7%9C%D7%95%D7%97-%D7%A9%D7%A0%D7%94-%D7%AA%D7%A9%D7%A4%D7%95/')]),
+    ('🌌', 'חזון שמים', 'זמני היום בהלכה ולוחות שנה', [('לאתר חזון שמים', 'https://sky-view.co.il/')]),
+    ('📖', 'עיתים לבינה', 'לוח השנה העברי וזמני היום', [('זמני היום', 'https://itimlabina.co.il/calendar/daily')]),
 ]
 def luach_html():
     out = []
@@ -197,7 +197,7 @@ PAGE = '''<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><
 <title>__T__ – זמני תפילות</title><meta property="og:title" content="__T__ – זמני תפילות"><link rel="icon" href="../icons/batyam-192.png"><style>__CSS__
 a.lk,a.tile{display:inline-block;text-decoration:none;font-weight:800;border-radius:22px;padding:7px 14px;background:#0b1f4d;color:#fde68a}
 a.tile{display:block;border-radius:14px;padding:16px;margin-bottom:10px;font-size:20px;background:#fff;color:#0b1f4d;box-shadow:0 1px 4px rgba(0,0,0,.1)}a.tile small{display:block;font-weight:400;font-size:15px;color:#3c5266}
-video{width:100%;border-radius:14px;background:#000;box-shadow:0 1px 6px rgba(0,0,0,.2)}</style></head><body>
+video{display:block;margin:0 auto;width:auto;max-width:100%;max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);border-radius:14px;background:#000;box-shadow:0 1px 6px rgba(0,0,0,.2)}</style></head><body>
 <div class="top"><a href="../" id="back">→ חזרה לאתר</a><span>__T__</span></div><main>__B__</main>
 <script>try{if(localStorage.getItem('fu_city')=='holon'||/holon/.test(document.referrer))document.getElementById('back').href='../holon/'}catch(e){}</script></body></html>'''
 def page(d, title, body):
@@ -207,9 +207,11 @@ def page(d, title, body):
 page('luach', '📅 לוחות שנה וזמנים', '<h1>📅 לוחות שנה וזמני היום</h1><div class="sub">קישורים ללוחות המקובלים – לבדיקת זמני היום, שבתות וחגים.</div>' + luach_html())
 page('more', '☰ עוד', '<h1>☰ עוד באתר</h1>'
      '<a class="tile" href="../update/">📣 עדכון מהשטח<small>ראיתם מודעה או שינוי בזמני מניין? שלחו טקסט, קישור או תמונה</small></a>'
-     '<a class="tile" href="../luach/">📅 לוחות שנה וזמנים<small>ישיבה, אור החיים ועוד</small></a>'
-     '<a class="tile" href="../guide/">🎬 סרטון הדרכה<small>איך משתמשים באתר – בדקה וחצי</small></a>')
-page('guide', '🎬 הדרכה', '<h1>🎬 איך משתמשים באתר</h1><div class="sub">סרטון קצר שמראה את כל האפשרויות באתר.</div>'
+     '<a class="tile" href="../luach/">📅 לוחות שנה וזמנים<small>ישיבה, אור החיים, כסא רחמים, חזון שמים, עיתים לבינה</small></a>'
+     '<a class="tile" href="../guide/">🎬 סרטון הדרכה<small>איך משתמשים באתר – סרטון קצר עם הסבר קולי</small></a>'
+     '<a class="tile" href="https://chat.whatsapp.com/LafdzzRMqi34JExc8g8ijt" target="_blank" rel="noopener">💬 הצטרפות לקבוצת הוואטסאפ<small>עדכוני זמני תפילות ושאלות בקבוצה</small></a>'
+     '<a class="tile" href="https://whatsapp.com/channel/0029VaEn5iG8aKvRUgzsKo2m" target="_blank" rel="noopener">📢 ערוץ העדכונים בוואטסאפ<small>קבלת הפרסומים השבועיים ישירות לטלפון</small></a>')
+page('guide', '🎬 הדרכה', '<h1>🎬 איך משתמשים באתר</h1><div class="sub">סרטון קצר עם הסבר קולי שמראה את כל האפשרויות באתר 🔊</div>'
      '<video controls playsinline preload="metadata" poster="guide-poster.jpg" src="guide.mp4"></video>'
      '<div class="box" style="margin-top:12px"><h2>בקצרה</h2><ul style="margin:0;padding-right:20px"><li><b>🗓️ ימי החול / 🕯️ שבת</b> – כל המניינים בעיר לפי שעה</li><li><b>🔎 מצא מניין</b> – המניינים הקרובים לפי השעה עכשיו + זמני היום</li><li><b>🕍 בתי כנסת</b> – רשימה ומפה, כולל סינון מניינים קרובים</li><li><b>📍 בחירת עיר</b> – בת ים או חולון</li><li><b>📲 למסך הבית</b> – הוספת האתר כאפליקציה בטלפון</li><li><b>📣 עדכון</b> – שליחת עדכון על זמני מניין</li></ul></div>')
 print('luach + more + guide pages built')
