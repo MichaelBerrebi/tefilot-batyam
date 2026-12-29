@@ -1,5 +1,5 @@
 # City switcher shown at the start of every page's nav. Bat Yam is the default city.
-# Also adds the anonymous visit counter (random per-browser ID, no IP) and the "add to home screen" button (a2hs.js: manifest/icons + install prompt on Android, instructions on iPhone).
+# Also adds the anonymous visit counter (aggregate counts only - no ID, no IP) and the "add to home screen" button (a2hs.js: manifest/icons + install prompt on Android, instructions on iPhone).
 import pathlib
 ST='font:inherit;font-weight:800;font-size:15px;padding:4px 10px;border-radius:20px;border:0;background:#fde68a;color:#0b1f4d;cursor:pointer'
 BT='flex:none;white-space:nowrap;font:inherit;font-weight:800;font-size:14px;padding:4px 10px;border-radius:20px;border:1px solid #fde68a;background:#fff;color:#0b1f4d;cursor:pointer'
