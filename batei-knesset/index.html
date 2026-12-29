@@ -36,7 +36,9 @@ H.appendChild(el('meta',{name:'apple-mobile-web-app-capable',content:'yes'}));
 H.appendChild(el('meta',{name:'apple-mobile-web-app-title',content:C=='holon'?'תפילות חולון':'תפילות בת ים'}));
 if('serviceWorker' in navigator)navigator.serviceWorker.register(R+'sw.js').catch(function(){});
 var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(ua),ev=null;
-if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
+var SA=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+try{var V=localStorage.getItem('tf_vid');if(!V){V=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/-/g,'');localStorage.setItem('tf_vid',V)}var NW=sessionStorage.getItem('tf_s')?0:1;sessionStorage.setItem('tf_s','1');if(!localStorage.getItem('tf_nt')&&/github\.io$/.test(location.hostname))fetch('https://tefilot-counter.tefilot-batyam.workers.dev/hit?v='+V+'&p='+encodeURIComponent(P.slice(R.length-1))+'&c='+C+'&n='+NW+'&s='+(SA?1:0),{mode:'no-cors',keepalive:true}).catch(function(){})}catch(e){}
+if(SA)return;
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;b.hidden=false});
 addEventListener('appinstalled',function(){b.hidden=true});
 if(ios||and)b.hidden=false;
