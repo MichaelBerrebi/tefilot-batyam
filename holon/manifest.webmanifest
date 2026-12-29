@@ -1,0 +1,33 @@
+{
+ "name": "זמני תפילות חולון",
+ "short_name": "תפילות חולון",
+ "description": "זמני מניינים בבתי הכנסת – מתעדכן שוטף",
+ "start_url": "./",
+ "scope": "/tefilot-batyam/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0b1f4d",
+ "theme_color": "#0b1f4d",
+ "lang": "he",
+ "dir": "rtl",
+ "icons": [
+  {
+   "src": "../icons/holon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/holon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/holon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
