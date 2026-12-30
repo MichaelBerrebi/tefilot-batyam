@@ -1,4 +1,4 @@
-# Share bar under the prayer lists: copy the WhatsApp-formatted text, send it to WhatsApp, download the list as an image.
+# Share bar under the prayer lists (shown only to the main admin): copy the WhatsApp-formatted text, send it to WhatsApp, download the list as an image.
 import json
 
 CSS = '''.share{margin:16px 14px 0;background:#fff;border:2px solid #1e3a8a;border-radius:14px;padding:12px 14px;text-align:center}
@@ -10,12 +10,14 @@ CSS = '''.share{margin:16px 14px 0;background:#fff;border:2px solid #1e3a8a;bord
 
 def bar(text, img, img_name, what):
     t = json.dumps(text.strip(), ensure_ascii=False).replace('</', '<\\/')
-    return ('<div class="share"><h3>📤 שיתוף ' + what + '</h3><div class="bt">'
+    # visible only to the main admin (Michael): logged-in admin token on this browser, verified with the worker
+    return ('<div class="share" id="shr" style="display:none"><h3>📤 שיתוף ' + what + '</h3><div class="bt">'
             '<button id="cpy">📋 העתקת ההודעה לוואטסאפ</button>'
             '<a class="wa" id="wa" href="#" target="_blank" rel="noopener">💬 שליחה בוואטסאפ</a>'
             '<a class="im" id="dimg" href="' + img + '" download="' + img_name + '">🖼️ הורדה כתמונה</a></div>'
             '<div class="ok" id="cpok"></div><details><summary>הצגת נוסח ההודעה</summary><pre id="cptx"></pre></details></div>'
-            '<script>(()=>{const T=' + t + ',$=i=>document.getElementById(i);$("cptx").textContent=T;'
+            '<script>(()=>{const K=localStorage.getItem("fu_tok");if(K)fetch("https://tefilot-counter.tefilot-batyam.workers.dev/fu/admin/me",{headers:{Authorization:"Bearer "+K}}).then(r=>r.ok?r.json():{}).then(j=>{if(j.user=="michael")document.getElementById("shr").style.display=""}).catch(()=>{});})();'
+            '(()=>{const T=' + t + ',$=i=>document.getElementById(i);$("cptx").textContent=T;'
             '$("wa").href="https://api.whatsapp.com/send?text="+encodeURIComponent(T);'
             'const done=m=>{$("cpok").textContent=m;setTimeout(()=>$("cpok").textContent="",4000)};'
             '$("cpy").onclick=async()=>{try{await navigator.clipboard.writeText(T)}catch(e){const a=document.createElement("textarea");a.value=T;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}'

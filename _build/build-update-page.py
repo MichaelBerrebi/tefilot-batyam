@@ -228,6 +228,12 @@ function shiurForm(x){const a=parseShiur(x),f=(k,l,ph)=>'<label style="display:b
 function readShiur(d,x){const a=parseShiur(x),v=k=>{const e=d&&d.querySelector('[data-sh="'+k+'"]');return e?e.value.trim():a[k]},o={syn:v('syn'),title:v('title'),rabbi:v('rabbi'),days:v('days'),time:v('time'),note:v('note')},op=v('op');
  if(op=='closed')return [{op:'cancel',...o}];if(op=='fix')return [{op:'cancel',syn:o.syn,title:v('ot')||o.title,days:v('od')||o.days,time:v('oh')},{op:'add',...o}];return [{op:'add',...o}]}
 function shiurPrev(ap){return '<div class="prv" style="margin-top:8px"><b>🔮 כך זה ייראה בדף השיעורים:</b>'+ap.map(a=>a.op=='cancel'?'<div>🚫 יוסר: <s>'+esc([a.time,a.title,a.syn].filter(Boolean).join(' · '))+'</s></div>':'<div class="nl" style="font-size:16px"><b style="color:#b3540f">'+esc(a.time||'—')+'</b> <b>'+esc(a.title)+'</b>'+(a.rabbi?' · 👤 '+esc(a.rabbi):'')+' · 🕍 '+esc(a.syn)+' · '+esc(a.days)+(a.note?'<br><span class="hint">'+esc(a.note)+'</span>':'')+'</div>').join('')+'</div>'}
+const HMN={Tishri:'תשרי',Heshvan:'חשוון',Kislev:'כסלו',Tevet:'טבת',Shevat:'שבט','Adar I':'אדר א׳','Adar II':'אדר ב׳',Adar:'אדר',Nisan:'ניסן',Iyar:'אייר',Sivan:'סיוון',Tamuz:'תמוז',Av:'אב',Elul:'אלול'};
+function gem(n){const L=[[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']];let r='';
+ while(n>0){if(n==15){r+='טו';break;}if(n==16){r+='טז';break;}for(const [v,c] of L)if(n>=v){r+=c;n-=v;break;}}return r.length>1?r.slice(0,-1)+'״'+r.slice(-1):r+'׳';}
+function hdt(d,yr){const P={};new Intl.DateTimeFormat('en-u-ca-hebrew',{timeZone:'Asia/Jerusalem',day:'numeric',month:'long',year:'numeric'}).formatToParts(d).forEach(x=>P[x.type]=x.value);
+ const wd='אבגדהוש'[['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',weekday:'short'}).format(d))];
+ return (wd=='ש'?'שבת':'יום '+wd+'׳')+' '+gem(+P.day)+' '+(HMN[P.month]||P.month)+(yr?' '+gem(+P.year%1000):'')}
 function prayLines(t){const NL=String.fromCharCode(10),
  L=(t||'').split(NL).flatMap(l=>l.split('|')).map(l=>l.replace(/([0-2]?[0-9])[:.]([0-5][0-9])[0-9]/g,'$1:$2').replace(/[^א-ת0-9:.,'"״׳()– -]+/g,' ').replace(/ +/g,' ').replace(/^[^א-ת0-9]+|[^א-ת0-9)]+$/g,'').replace(/^[0-9] (?=[א-ת])/,'').replace(/^א(?=(מנחה|שחרית|ערבית|מוסף))/,'').trim()).filter(l=>l.length>2);
  const TM=/(^|[^0-9])([01]?[0-9]|2[0-3])[:.][0-5][0-9]/,P=/שחרית|מנחה|ערבית|קבלת שבת|ותיקין|נץ|הודו|קרבנות|קורבנות|שיר השירים|מניין|מנין|סליחות|תיקון חצות|ברכו/,
@@ -252,7 +258,7 @@ async function list(){badges();const n=s=>((ME[CK[KIND]]||[]).find(c=>c.status==
    ME=await api('/fu/admin/me');list()});
   $('l').appendChild(bar)}
  for(const x of it){const d=document.createElement('div');d.className='card';const dt=new Date(x.ts);
-  d.innerHTML='<div class="meta"><span>'+dt.toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'})+' '+dt.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+' · '+CN[x.city]+'</span><span>'+(x.name||x.contact?'👤 '+esc(x.name)+' '+(x.contact?'<a href="tel:'+esc(x.contact)+'" dir="ltr">'+esc(x.contact)+'</a>':''):'שולח אנונימי')+'</span></div>'+
+  d.innerHTML='<div class="meta"><span>'+hdt(dt)+' '+dt.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+' · '+CN[x.city]+'</span><span>'+(x.name||x.contact?'👤 '+esc(x.name)+' '+(x.contact?'<a href="tel:'+esc(x.contact)+'" dir="ltr">'+esc(x.contact)+'</a>':''):'שולח אנונימי')+'</span></div>'+
    '<div class="syn">🕍 '+esc(x.syn||'לא צוין').split(' · ').join('<br>🕍 ')+'<span class="badge'+(x.auto?' a':'')+'">'+(x.auto?'זוהה אוטומטית':'צוין/נוסף ע״י השולח')+'</span></div>'+
    (x.text?'<div class="txt">'+esc(x.text)+'</div>':'')+(x.link?'<div>🔗 <a href="'+esc(x.link)+'" target="_blank" rel="noopener" dir="ltr">'+esc(x.link)+'</a></div>':'')+(x.img?'<div class="im">⏳ טוען תמונה…</div>':'')+
    (x.ocr||x.img||(KIND=='time'&&x.text)?(()=>{const v=x.lines!=null?x.lines:prayLines(x.ocr||x.text);return '<div class="pl"><b>🧠 מה הבנתי '+(x.img||x.ocr?'מהתמונה':'מההודעה')+' – ומה ייכנס לעדכון'+(x.lines==null?' (זיהוי בסיסי)':'')+'</b><textarea class="plt" rows="'+Math.min(10,Math.max(3,v.split(String.fromCharCode(10)).length+1))+'" placeholder="לא זוהו זמני תפילה – אפשר להקליד כאן לפי התמונה">'+esc(v)+'</textarea>'+
@@ -278,7 +284,7 @@ async function stats(){const s=$('sec'),d=localStorage.getItem('dash_d')||'30';
  s.innerHTML='<div class="bar"><label>תקופה: <select id="d" style="width:auto"><option value="1">היום</option><option value="7">7 ימים</option><option value="30">30 יום</option><option value="90">90 יום</option><option value="365">שנה</option></select></label> <button id="rf">🔄 רענון</button></div><div id="so">טוען…</div>';
  $('d').value=d;$('d').onchange=()=>{localStorage.setItem('dash_d',$('d').value);stats()};$('rf').onclick=stats;
  const j=await api('/fu/admin/stats?d='+d),e=j.ever,p=j.period;
- const fd=x=>{const [y,mm,dd]=x.split('-');return dd+'/'+mm+' '+'אבגדהוש'[new Date(x+'T12:00').getDay()]+"'"};
+ const fd=x=>hdt(new Date(x+'T12:00:00+02:00'));
  const uv=x=>Math.max(x.newv||0,x.ret2||0),pz=v=>Math.max(0,v||0),fq=x=>[['פעם אחת',pz(uv(x)-(x.ret2||0))],['2 עד 3 פעמים',pz((x.ret2||0)-(x.ret4||0))],['4 עד 10 פעמים',pz((x.ret4||0)-(x.ret11||0))],['11 פעמים ומעלה',pz(x.ret11)]];
  const cards=a=>'<div class="cards">'+a.map(([v,l])=>'<div class="sc"><b>'+nf(v)+'</b><span>'+l+'</span></div>').join('')+'</div>';
  $('so').innerHTML='<h2>מאז תחילת הספירה'+(e.first?' ('+fd(e.first)+')':'')+'</h2>'+cards([[uv(e),'נכנסו (מבקרים שונים)'],[e.ret2,'נכנסו יותר מפעם אחת'],[e.visits,'כניסות'],[e.home,'כניסות ממסך הבית']])+
