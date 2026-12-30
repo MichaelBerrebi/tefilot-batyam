@@ -24,7 +24,7 @@ li{padding:9px 0;border-bottom:1px solid #b9c9d6}li:last-child{border-bottom:0}
 #map[data-z="13"] .pin span,#map[data-z="12"] .pin span,#map[data-z="14"] .pin span{display:none}#map[data-z="13"] .pin,#map[data-z="12"] .pin{font-size:10px;padding:1px 4px}
 .pt{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}.pt span{background:#e8eef4;border-radius:10px;padding:1px 7px;font-size:12.5px}.pt .pd{opacity:.45}
 #map{height:72vh;min-height:420px;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.15)}.mnote{font-size:13px;color:#3c5266;text-align:center;margin:6px 0 10px}.leaflet-popup-content{direction:rtl;text-align:right;font-family:'Segoe UI',Arial,sans-serif;font-size:14px}.leaflet-popup-content b{font-size:16px;color:#0d3b66}.ap{color:#b3540f;font-size:12px}.empty{text-align:center;padding:16px;color:#3c5266;display:none}
-.foot{text-align:center;font-size:12px;color:#3c5266;margin-top:10px}
+.ed{display:flex;gap:6px;margin-top:5px}.ed a{font-size:12.5px;text-decoration:none;color:#0d3b66;background:#fff;border:1px solid #9fb4c6;border-radius:14px;padding:2px 9px}.addsyn{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}.addsyn a{text-decoration:none;font-weight:800;border-radius:20px;padding:8px 16px;background:#0b1f4d;color:#fde68a}.foot{text-align:center;font-size:12px;color:#3c5266;margin-top:10px}
 </style></head><body>
 <div class="nav"><select aria-label="בחירת עיר" style="font:inherit;font-weight:800;font-size:15px;padding:4px 10px;border-radius:20px;border:0;background:#fde68a;color:#0b1f4d;cursor:pointer" onchange="location.href=this.value+(window.cityState?cityState():'')"><option value="./" selected>📍 בת ים</option><option value="../holon/batei-knesset/">📍 חולון</option></select><button id="a2hs" hidden style="flex:none;white-space:nowrap;font:inherit;font-weight:800;font-size:14px;padding:4px 10px;border-radius:20px;border:1px solid #fde68a;background:#fff;color:#0b1f4d;cursor:pointer">📲 למסך הבית</button><script>window.A2HS_CITY="batyam";(function(){var C=window.A2HS_CITY,P=location.pathname,R=P.indexOf('/tefilot-batyam/')==0?'/tefilot-batyam/':'/',H=document.head,b=document.getElementById('a2hs');b.parentNode.style.flexWrap='wrap';document.addEventListener('DOMContentLoaded',function(){var nv=b.parentNode;[['📣 עדכון','update/?c='+C],['☰ עוד','more/']].forEach(function(x){var a=el('a',{href:R+x[1]});a.textContent=x[0];nv.appendChild(a)})});
 function el(t,a){var e=document.createElement(t);for(var k in a)e.setAttribute(k,a[k]);return e}
@@ -69,6 +69,11 @@ function render(){const q=N(document.getElementById('q').value);let c=0,last=nul
   LST.appendChild(li);}
  document.getElementById('e').style.display=c?'none':'block';}
 document.getElementById('q').addEventListener('input',render);
+{const HC=location.pathname.includes('/holon/'),B=HC?'../../':'../',C=HC?'holon':'batyam';
+ for(const li of ALL){const nm=li.querySelector('.n').textContent,ad=(li.querySelector('.a a')||{}).textContent||'',lb=nm+(ad?' – '+ad.replace('📍','').trim():''),d=document.createElement('div');d.className='ed';
+  d.innerHTML='<a href="'+B+'update/?c='+C+'&s='+encodeURIComponent(lb)+'">🕒 עדכון זמנים</a><a href="'+B+'syn-update/?c='+C+'&s='+encodeURIComponent(lb)+'">✏️ תיקון פרטים</a>';li.appendChild(d);}
+ const f=document.createElement('div');f.className='addsyn';f.innerHTML='<a href="'+B+'syn-update/?c='+C+'&k=new">➕ בית כנסת חסר ברשימה?</a><a href="'+B+'syn-update/?c='+C+'">✏️ תיקון פרטי בית כנסת</a>';
+ document.getElementById('e').after(f);}
 let map=null,layer=null,view='list',win=0;const WT={30:'בחצי השעה הקרובה',60:'בשעה הקרובה',120:'בשעתיים הקרובות'};
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const IL=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),g=t=>p.find(x=>x.type==t).value;return{wd:g('weekday'),m:+g('hour')%24*60+ +g('minute')};};

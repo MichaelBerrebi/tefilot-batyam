@@ -22,7 +22,7 @@ label{display:block;font-weight:700;margin:8px 0 4px}textarea,input[type=text],i
 textarea{min-height:110px}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1;min-width:90px}
 button{font:inherit;font-weight:800;border:0;border-radius:22px;padding:9px 16px;cursor:pointer;background:#e3e8ef;color:#0b1f4d}button.on,button.pri{background:#0b1f4d;color:#fde68a}button:disabled{opacity:.5}
 .hint{font-size:14px;color:#3c5266}.ok{color:#0a7d32;font-weight:700}.warn{color:#b3540f;font-weight:700}.err{color:#b00020;font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{padding:5px 12px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pics{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.pbtn{flex:1;min-width:140px;text-align:center;font-size:17px;font-weight:800;padding:12px;border-radius:12px;background:#0b1f4d;color:#fde68a;cursor:pointer;margin:0}.chips button{padding:5px 12px;font-size:15px}
 #prev{max-width:100%;max-height:260px;border-radius:10px;margin-top:8px;display:block}.big{width:100%;font-size:19px;padding:12px}
 '''
 
@@ -35,9 +35,9 @@ UPDATE = '''<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"
 <div class="sub">ראיתם מודעה חדשה בבית הכנסת, מניין שהשתנה או בוטל? שלחו כאן – טקסט, קישור או צילום של המודעה. העדכון יגיע למנהל העיר לאישור ויתעדכן באתר.</div>
 <div class="box"><label for="city">עיר</label><select id="city"><option value="batyam">בת ים</option><option value="holon">חולון</option></select></div>
 <div class="box"><h2>מה רוצים לשלוח?</h2>
-<div class="tabs"><button data-k="text" class="on">✍️ טקסט</button><button data-k="image">📷 תמונה</button><button data-k="link">🔗 קישור</button></div>
+<div class="tabs"><button data-k="text" class="on">✍️ טקסט</button><button data-k="image">📸 צילום</button><button data-k="link">🔗 קישור</button></div>
 <div data-p="text"><label for="text">תוכן העדכון</label><textarea id="text" placeholder="לדוגמה: בבית הכנסת אוהל גד – שחרית בימי חול ב-6:00, מנחה 16:25"></textarea><div class="hint">אפשר גם להדביק כאן הודעה שהועברה בוואטסאפ.</div></div>
-<div data-p="image" hidden><label for="img">צילום המודעה</label><input type="file" id="img" accept="image/*"><img id="prev" hidden alt=""><div id="ocrst" class="hint"></div>
+<div data-p="image" hidden><label>צילום המודעה</label><div class="pics"><label class="pbtn" for="cam">📸 צילום במצלמה</label><label class="pbtn" for="img">🖼️ בחירה מהגלריה</label></div><input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="img" accept="image/*" hidden><img id="prev" hidden alt=""><div id="ocrst" class="hint"></div>
 <label for="itext">הסבר (לא חובה)</label><input type="text" id="itext" placeholder="לדוגמה: מודעה חדשה מלוח המודעות"></div>
 <div data-p="link" hidden><label for="link">קישור</label><input type="url" id="link" dir="ltr" placeholder="https://"><div id="linkst" class="hint"></div>
 <label for="ltext">הסבר (לא חובה)</label><input type="text" id="ltext"></div>
@@ -80,7 +80,7 @@ $('add').onclick=addSyn;$('syn').onkeydown=e=>{if(e.key=='Enter'){e.preventDefau
 let tm;['text','itext','ltext'].forEach(id=>$(id).oninput=()=>{clearTimeout(tm);tm=setTimeout(show,400)});
 function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function shrink(f){const bm=await createImageBitmap(f);const k=Math.min(1,1400/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);let q=.82,d;do{d=c.toDataURL('image/jpeg',q);q-=.1}while(d.length>1100000&&q>.3);return d}
-$('img').onchange=async()=>{const f=$('img').files[0];if(!f)return;img=await shrink(f);$('prev').src=img;$('prev').hidden=false;ocr='';off.clear();OCR='busy';show();
+$('cam').onchange=$('img').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;img=await shrink(f);$('prev').src=img;$('prev').hidden=false;ocr='';off.clear();OCR='busy';show();
  $('ocrst').textContent='⏳ קורא את הטקסט בתמונה לזיהוי בית הכנסת…';
  try{if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
   const r=await Promise.race([Tesseract.recognize(img,'heb'),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),60000))]);ocr=r.data.text||'';$('ocrst').textContent=''}
@@ -95,8 +95,62 @@ $('send').onclick=async()=>{const text=kind=='text'?$('text').value.trim():$(kin
   const j=await r.json();if(!j.ok)throw new Error(j.error||r.status);
   document.querySelector('main').innerHTML='<div class="box" style="text-align:center;margin-top:30px"><div style="font-size:48px">🙏</div><h1>תודה רבה!</h1><p>העדכון התקבל ויועבר לאישור מנהל '+(city.value=='holon'?'חולון':'בת ים')+'.</p><p><a href="./?c='+city.value+'">שליחת עדכון נוסף</a> · <a href="'+(city.value=='holon'?'../holon/':'../')+'">חזרה לאתר</a></p><p style="margin-top:14px"><a href="https://chat.whatsapp.com/LafdzzRMqi34JExc8g8ijt" target="_blank" rel="noopener">💬 הצטרפות לקבוצת הוואטסאפ</a> · <a href="https://whatsapp.com/channel/0029VaEn5iG8aKvRUgzsKo2m" target="_blank" rel="noopener">📢 ערוץ העדכונים</a></p></div>'}
  catch(e){$('send').disabled=false;$('st').className='err';$('st').textContent='השליחה נכשלה ('+e.message+') – נסו שוב'}};
+if(qs.get('s')){man.push(qs.get('s'));$('det').textContent=''}
 back();fillList();show();
 '''
+
+SYNUPD = '''<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עדכון פרטי בית כנסת – זמני תפילות</title><meta property="og:title" content="עדכון פרטי בית כנסת"><meta property="og:description" content="תיקון שם, כתובת או מיקום של בית כנסת, או הוספת בית כנסת חסר">
+<link rel="icon" href="../icons/batyam-192.png"><style>__CSS__
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pics{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.pbtn{flex:1;min-width:140px;text-align:center;font-size:17px;font-weight:800;padding:12px;border-radius:12px;background:#0b1f4d;color:#fde68a;cursor:pointer;margin:0}
+#prev{max-width:100%;max-height:260px;border-radius:10px;margin-top:6px}</style></head><body>
+<div class="top"><a id="back" href="../batei-knesset/">→ חזרה לבתי הכנסת</a><span>🕍 עדכון פרטי בית כנסת</span></div>
+<main>
+<h1>🕍 עדכון פרטי בית כנסת</h1>
+<div class="sub">מצאתם טעות בשם, בכתובת או במיקום במפה? בית כנסת חסר או שנסגר? שלחו כאן – העדכון יגיע למנהל העיר לאישור.</div>
+<div class="box"><label for="city">עיר</label><select id="city"><option value="batyam">בת ים</option><option value="holon">חולון</option></select></div>
+<div class="box"><h2>סוג העדכון</h2><div class="tabs"><button data-k="fix" class="on">✏️ תיקון פרטים</button><button data-k="new">➕ בית כנסת חסר</button><button data-k="closed">🚫 נסגר / לא פעיל</button></div></div>
+<div class="box"><label for="syn" id="synl1">בית הכנסת</label><input type="text" id="syn" list="synl" placeholder="התחילו להקליד שם או רחוב"><datalist id="synl"></datalist>
+<div data-f="fix new"><label for="addr" id="addrl">כתובת נכונה (לא חובה)</label><input type="text" id="addr" placeholder="רחוב ומספר"></div>
+<div data-f="fix new closed"><label for="text" id="textl">מה צריך לתקן?</label><textarea id="text" placeholder="לדוגמה: השם המלא הוא…, הכניסה מרחוב…, המיקום במפה לא נכון"></textarea></div>
+<div data-f="fix new"><label>מיקום במפה (לא חובה)</label><button type="button" id="geo">📍 אני נמצא עכשיו ליד בית הכנסת – שלח מיקום</button><div id="geost" class="hint"></div></div>
+<div data-f="fix new closed"><label>תמונה (לא חובה)</label><div class="pics"><label class="pbtn" for="cam">📸 צילום במצלמה</label><label class="pbtn" for="img">🖼️ בחירה מהגלריה</label></div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="img" accept="image/*" hidden><img id="prev" hidden alt=""></div></div>
+<div class="box"><h2>פרטים ליצירת קשר <span class="hint">(לא חובה)</span></h2><label for="nm">שם</label><input type="text" id="nm" autocomplete="name"><label for="ct">טלפון</label><input type="tel" id="ct" dir="ltr" autocomplete="tel"><div class="hint">ישמש רק את מנהל העיר, אם יצטרך לברר פרט בעדכון.</div></div>
+<button class="pri big" id="send">📤 שליחת העדכון</button><div id="st" style="margin-top:10px;text-align:center"></div>
+<p class="hint" style="text-align:center;margin-top:18px">רוצים לעדכן <b>זמני תפילות</b>? <a id="tlink" href="../update/">📣 לטופס עדכון זמנים</a></p>
+</main>
+<script>
+const W='__W__',SYN=__DATA__,$=id=>document.getElementById(id),qs=new URLSearchParams(location.search),city=$('city');
+city.value=qs.get('c')=='holon'||(!qs.get('c')&&localStorage.getItem('fu_city')=='holon')?'holon':'batyam';
+let kind='fix',img=null,geo='';
+const label=s=>s[0]+(s[1]?' – '+s[1]+(s[2]?' '+s[2]:''):'');
+function upd(){$('synl').innerHTML=SYN[city.value].map(s=>'<option value="'+label(s)+'">').join('');$('back').href=city.value=='holon'?'../holon/batei-knesset/':'../batei-knesset/';
+ $('tlink').href='../update/?c='+city.value+($('syn').value&&kind!='new'?'&s='+encodeURIComponent($('syn').value):'');}
+function mode(){document.querySelectorAll('[data-f]').forEach(d=>d.hidden=!d.dataset.f.split(' ').includes(kind));
+ $('synl1').textContent=kind=='new'?'שם בית הכנסת':'בית הכנסת';$('syn').setAttribute('list',kind=='new'?'':'synl');$('syn').placeholder=kind=='new'?'שם בית הכנסת החסר':'התחילו להקליד שם או רחוב';
+ $('addrl').textContent=kind=='new'?'כתובת':'כתובת נכונה (לא חובה)';$('textl').textContent=kind=='fix'?'מה צריך לתקן?':kind=='new'?'פרטים נוספים (נוסח, זמני תפילות, איש קשר)':'פרטים (ממתי? עבר למקום אחר?)';upd()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));mode()});
+city.onchange=()=>{localStorage.setItem('fu_city',city.value);upd()};$('syn').oninput=upd;
+$('geo').onclick=()=>{if(!navigator.geolocation){$('geost').textContent='המכשיר לא תומך במיקום';return}$('geost').textContent='⏳ מאתר מיקום…';
+ navigator.geolocation.getCurrentPosition(p=>{geo=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);$('geost').className='ok';$('geost').textContent='✔ המיקום יצורף (דיוק כ-'+Math.round(p.coords.accuracy)+' מ׳)'},
+  ()=>{$('geost').className='err';$('geost').textContent='לא התקבלה הרשאת מיקום'},{enableHighAccuracy:true,timeout:15000})};
+async function shrink(f){const bm=await createImageBitmap(f);const k=Math.min(1,1400/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);let q=.82,d;do{d=c.toDataURL('image/jpeg',q);q-=.1}while(d.length>1100000&&q>.3);return d}
+$('cam').onchange=$('img').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;img=await shrink(f);$('prev').src=img;$('prev').hidden=false};
+$('send').onclick=async()=>{const syn=$('syn').value.trim(),addr=$('addr').value.trim(),t=$('text').value.trim();
+ if(!syn){$('st').className='err';$('st').textContent=kind=='new'?'כתבו את שם בית הכנסת':'בחרו את בית הכנסת';$('syn').focus();return}
+ if(kind=='fix'&&!t&&!addr&&!geo&&!img){$('st').className='err';$('st').textContent='כתבו מה צריך לתקן';$('text').focus();return}
+ if(kind=='new'&&!addr&&!geo){$('st').className='err';$('st').textContent='ציינו כתובת או שלחו מיקום';$('addr').focus();return}
+ const T={fix:'✏️ תיקון פרטים',new:'➕ בית כנסת חסר',closed:'🚫 בית הכנסת נסגר / לא פעיל'}[kind];
+ const text=[T,addr&&(kind=='new'?'כתובת: ':'כתובת נכונה: ')+addr,geo&&'📍 מיקום: '+geo,t].filter(Boolean).join(String.fromCharCode(10));
+ $('send').disabled=true;$('st').className='hint';$('st').textContent='⏳ שולח…';
+ try{const r=await fetch(W+'/fu/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'syn',city:city.value,text,link:geo?'https://www.google.com/maps/search/?api=1&query='+geo:'',image:img||'',syn:syn,auto:false,name:$('nm').value,contact:$('ct').value})});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||r.status);
+  document.querySelector('main').innerHTML='<div class="box" style="text-align:center;margin-top:30px"><div style="font-size:48px">🙏</div><h1>תודה רבה!</h1><p>העדכון התקבל ויועבר לאישור מנהל '+(city.value=='holon'?'חולון':'בת ים')+'.</p><p><a href="./?c='+city.value+'">עדכון נוסף</a> · <a href="'+$('back').href+'">חזרה לבתי הכנסת</a></p></div>'}
+ catch(e){$('send').disabled=false;$('st').className='err';$('st').textContent='השליחה נכשלה ('+e.message+') – נסו שוב'}};
+if(qs.get('k')=='new')document.querySelector('[data-k=new]').click();else mode();
+if(qs.get('s'))$('syn').value=qs.get('s');upd();
+</script></body></html>'''
 
 MANAGE = '''<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>ניהול עדכונים מהשטח</title><style>__CSS__
@@ -107,7 +161,7 @@ MANAGE = '''<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"
 <div class="top"><span>🗂️ ניהול עדכונים מהשטח</span><span id="who"></span></div><main id="m"></main>
 <script>
 const W='__W__',$=id=>document.getElementById(id),m=$('m'),CN={batyam:'בת ים',holon:'חולון'};
-let FULL=__FULL__,T=localStorage.getItem('fu_tok'),ME=null,ST='new',CF='',SYN=__DATA__;
+let FULL=__FULL__,T=localStorage.getItem('fu_tok'),ME=null,ST='new',CF='',SYN=__DATA__,KIND=localStorage.getItem('fu_kind')||'time';
 const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 async function api(p,o={}){const r=await fetch(W+p,{...o,headers:{'Content-Type':'application/json',...(T?{Authorization:'Bearer '+T}:{})}});if(r.status==401){localStorage.removeItem('fu_tok');T=null;login();throw new Error('auth')}return p.includes('/img')?r:r.json()}
 function setup(u,inv){m.innerHTML='<div class="box"><h1>ברוכים הבאים 👋</h1><p>זו הכניסה הראשונה שלכם. בחרו סיסמה אישית (לפחות 6 תווים) – בה תשתמשו בכל כניסה מעכשיו.</p><label>סיסמה</label><input type="password" id="p1" autocomplete="new-password"><label>אימות סיסמה</label><input type="password" id="p2" autocomplete="new-password"><br><br><button class="pri" id="go">שמירה וכניסה</button> <span id="e" class="err"></span></div>';
@@ -120,11 +174,12 @@ function login(){m.innerHTML='<div class="box"><h1>כניסת מנהלים</h1><
   if(!j.token)return $('e').textContent=j.error=='setup'?'עדיין לא נבחרה סיסמה – השתמשו בקישור האישי':j.error=='locked'?'יותר מדי ניסיונות – נסו שוב בעוד 10 דקות':'סיסמה שגויה';
   localStorage.setItem('fu_user',$('u').value);T=j.token;localStorage.setItem('fu_tok',T);load()}}
 async function load(){ME=await api('/fu/admin/me');try{localStorage.setItem('tf_nt','1')}catch(e){}$('who').innerHTML=esc(ME.display)+' · <a href="#" id="out" style="color:#fde68a">יציאה</a>';$('out').onclick=async e=>{e.preventDefault();await api('/fu/admin/logout',{method:'POST'});localStorage.removeItem('fu_tok');T=null;$('who').textContent='';login()};FULL&&ME.cities.length>1?dash():list()}
-async function list(){const n=s=>(ME.counts.find(c=>c.status==s)||{}).n||0,m=$('sec')||document.getElementById('m');
- m.innerHTML='<div class="tabs" style="margin-bottom:10px">'+[['new','⏳ ממתינים'],['ok','✔ אושרו'],['no','✖ נדחו']].map(([s,l])=>'<button data-s="'+s+'" class="'+(s==ST?'on':'')+'">'+l+(s=='new'&&n('new')?'<span class="cnt">'+n('new')+'</span>':'')+'</button>').join('')+'</div>'+
+const nNew=k=>((ME[k=='syn'?'scounts':'counts']||[]).find(c=>c.status=='new')||{}).n||0;
+async function list(){const n=s=>((ME[KIND=='syn'?'scounts':'counts']||[]).find(c=>c.status==s)||{}).n||0,inDash=!!$('sec'),m=$('sec')||document.getElementById('m');
+ m.innerHTML=(inDash?'':'<div class="tabs" style="margin-bottom:10px">'+[['time','📣 זמני תפילות'],['syn','🕍 פרטי בתי כנסת']].map(([k,l])=>'<button data-kd="'+k+'" class="'+(k==KIND?'on':'')+'">'+l+(nNew(k)?'<span class="cnt">'+nNew(k)+'</span>':'')+'</button>').join('')+'</div>')+(KIND=='syn'?'<div class="hint" style="margin-bottom:8px">תיקוני שם, כתובת ומיקום, בתי כנסת חסרים או שנסגרו – שנשלחו מדף בתי הכנסת.</div>':'')+'<div class="tabs" style="margin-bottom:10px">'+[['new','⏳ ממתינים'],['ok','✔ אושרו'],['no','✖ נדחו']].map(([s,l])=>'<button data-s="'+s+'" class="'+(s==ST?'on':'')+'">'+l+(s=='new'&&n('new')?'<span class="cnt">'+n('new')+'</span>':'')+'</button>').join('')+'</div>'+
   (ME.cities.length>1?'<select id="cf" style="margin-bottom:10px"><option value="">כל הערים</option><option value="batyam">בת ים</option><option value="holon">חולון</option></select>':'')+'<div id="l">טוען…</div>';
- m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ST=b.dataset.s;list()});if($('cf')){$('cf').value=CF;$('cf').onchange=()=>{CF=$('cf').value;list()}}
- const j=await api('/fu/admin/list?status='+ST),it=j.items.filter(x=>!CF||x.city==CF);
+ m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ST=b.dataset.s;list()});m.querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>{KIND=b.dataset.kd;localStorage.setItem('fu_kind',KIND);ST='new';list()});if($('cf')){$('cf').value=CF;$('cf').onchange=()=>{CF=$('cf').value;list()}}
+ const j=await api('/fu/admin/list?status='+ST+'&kind='+KIND),it=j.items.filter(x=>!CF||x.city==CF);
  $('l').innerHTML=it.length?'':'<div class="box hint" style="text-align:center">אין עדכונים '+(ST=='new'?'ממתינים 🎉':'')+'</div>';
  if(ST=='new'&&it.length>1){const bar=document.createElement('div');bar.className='acts';bar.style.marginBottom='12px';
   bar.innerHTML='<button class="pri" data-all="ok">✔ אישור הכל ('+it.length+')</button><button data-all="no">✖ דחיית הכל ('+it.length+')</button>';
@@ -141,15 +196,15 @@ async function list(){const n=s=>(ME.counts.find(c=>c.status==s)||{}).n||0,m=$('
    (x.ocr?'<details><summary>טקסט שזוהה בתמונה</summary><div class="txt">'+esc(x.ocr)+'</div></details>':'')+
    (x.status!='new'?'<div class="hint">'+(x.status=='ok'?'✔ אושר':'✖ נדחה')+' ע״י '+esc(x.byname)+(x.note?' · '+esc(x.note):'')+'</div>':'')+
    '<div class="acts"><input type="text" class="nt" placeholder="הערה (לא חובה)" value="'+esc(x.note)+'">'+(x.status!='ok'?'<button class="pri" data-a="ok">✔ אישור</button>':'')+(x.status!='no'?'<button data-a="no">✖ דחייה</button>':'')+(x.status!='new'?'<button data-a="new">↩ לממתינים</button>':'')+'</div>'+
-   (x.city=='holon'&&x.status=='new'?'<div class="hint" style="margin-top:6px">לעדכון הזמנים באתר: <a href="../holon/admin-44a3c8470f/" target="_blank">✏️ עורך חולון</a></div>':'');
+   (x.city=='holon'&&x.status=='new'&&KIND=='time'?'<div class="hint" style="margin-top:6px">לעדכון הזמנים באתר: <a href="../holon/admin-44a3c8470f/" target="_blank">✏️ עורך חולון</a></div>':'');
   d.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{b.disabled=true;await api('/fu/admin/set',{method:'POST',body:JSON.stringify({id:x.id,status:b.dataset.a,note:d.querySelector('.nt').value})});ME=await api('/fu/admin/me');list()});
   $('l').appendChild(d);
   if(x.img)api('/fu/admin/img?id='+x.id).then(r=>r.blob()).then(b=>{const u=URL.createObjectURL(b);d.querySelector('.im').innerHTML='<a href="'+u+'" target="_blank"><img src="'+u+'" alt="תמונה שנשלחה"></a>'})}}
-﻿const TABS=[['stats','📊 סטטיסטיקה'],['upd','📣 עדכונים מהשטח'],['links','🔗 קישורים']];
-function dash(){const n=(ME.counts.find(c=>c.status=='new')||{}).n||0,cur=localStorage.getItem('dash_tab')||'stats';
- m.innerHTML='<div class="tabs" id="dt" style="margin-bottom:14px">'+TABS.map(([k,l])=>'<button data-t="'+k+'" class="'+(k==cur?'on':'')+'">'+l+(k=='upd'&&n?'<span class="cnt">'+n+'</span>':'')+'</button>').join('')+'</div><div id="sec"></div>';
+﻿const TABS=[['stats','📊 סטטיסטיקה'],['upd','📣 עדכוני זמנים'],['syn','🕍 עדכוני בתי כנסת'],['links','🔗 קישורים']];
+function dash(){const cur=localStorage.getItem('dash_tab')||'stats';
+ m.innerHTML='<div class="tabs" id="dt" style="margin-bottom:14px">'+TABS.map(([k,l])=>'<button data-t="'+k+'" class="'+(k==cur?'on':'')+'">'+l+((k=='upd'||k=='syn')&&nNew(k=='syn'?'syn':'time')?'<span class="cnt">'+nNew(k=='syn'?'syn':'time')+'</span>':'')+'</button>').join('')+'</div><div id="sec"></div>';
  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{localStorage.setItem('dash_tab',b.dataset.t);dash()});
- ({stats,upd:list,links})[cur]()}
+ ({stats,upd:()=>{KIND='time';ST='new';list()},syn:()=>{KIND='syn';ST='new';list()},links})[cur]()}
 const PN={'/':'ימי החול','/shabbat/':'שבת','/minyan/':'מצא מניין','/batei-knesset/':'בתי כנסת','/holon/':'ימי החול','/holon/minyan/':'מצא מניין','/holon/batei-knesset/':'בתי כנסת'},nf=x=>(x||0).toLocaleString('he-IL');
 function tbl(h,rows){return '<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>'}
 async function stats(){const s=$('sec'),d=localStorage.getItem('dash_d')||'30';
@@ -165,7 +220,7 @@ async function stats(){const s=$('sec'),d=localStorage.getItem('dash_d')||'30';
   '<h2>כמה פעמים נכנס כל מבקר</h2>'+tbl(['מספר כניסות','מבקרים'],fq(e).map(([l,v])=>[l,nf(v)]))+
   '<h2>לפי דף</h2>'+tbl(['עיר','דף','צפיות'],j.pages.map(x=>[x.city=='holon'?'חולון':'בת ים',PN[x.path]||x.path,nf(x.views)]))+
   '<p class="hint">נשמרים רק מספרים מצטברים – בלי IP ובלי מזהה. כניסות מהדפדפן הזה לא נספרות. מי שנכנס מטלפון וממחשב ייספר כשניים.</p>'}
-function links(){const L=[['🌐 האתר',[['בת ים – ימי החול','../'],['שבת','../shabbat/'],['חולון','../holon/'],['📣 טופס עדכון מהשטח','../update/'],['📅 לוחות','../luach/'],['🎬 הדרכה','../guide/']]],
+function links(){const L=[['🌐 האתר',[['בת ים – ימי החול','../'],['שבת','../shabbat/'],['חולון','../holon/'],['📣 טופס עדכון מהשטח','../update/'],['🕍 טופס עדכון בית כנסת','../syn-update/'],['📅 לוחות','../luach/'],['🎬 הדרכה','../guide/']]],
   ['🛠️ ניהול',[['✏️ עורך חולון (חן)','../holon/admin-44a3c8470f/'],['🗂️ מסך העדכונים של חן','../manage/']]],
   ['⚙️ שירותים',[['GitHub – קוד האתר','https://github.com/MichaelBerrebi/tefilot-batyam'],['GitHub Actions','https://github.com/MichaelBerrebi/tefilot-batyam/actions'],['Cloudflare – שרת ומסד נתונים','https://dash.cloudflare.com/']]]];
  $('sec').innerHTML=L.map(([h,a])=>'<div class="box"><h2>'+h+'</h2><div class="chips">'+a.map(([l,u])=>'<a class="lk" href="'+u+'" target="_blank" rel="noopener">'+l+'</a>').join('')+'</div></div>').join('')}
@@ -175,6 +230,8 @@ const h=new URLSearchParams(location.hash.slice(1));if(h.get('u')&&h.get('i'))se
 data = json.dumps(DATA, ensure_ascii=False)
 (S / 'update').mkdir(exist_ok=True); (S / 'manage').mkdir(exist_ok=True)
 (S / 'update' / 'index.html').write_text(UPDATE.replace('__CSS__', CSS), encoding='utf-8')
+(S / 'syn-update').mkdir(exist_ok=True)
+(S / 'syn-update' / 'index.html').write_text(SYNUPD.replace('__CSS__', CSS).replace('__W__', W).replace('__DATA__', data), encoding='utf-8')
 (S / 'update' / 'fu.js').write_text(FUJS.replace('__W__', W).replace('__DATA__', data), encoding='utf-8')
 (S / 'manage' / 'index.html').write_text(MANAGE.replace('__CSS__', CSS).replace('__W__', W).replace('__DATA__', '0').replace('__FULL__', 'false'), encoding='utf-8')
 DASH = 'ctl-9e4b71d0c3a8'  # unlisted owner dashboard (stats + field updates + links); the data itself is protected by the server login
@@ -215,6 +272,7 @@ def page(d, title, body):
 page('luach', '📅 לוחות שנה וזמנים', '<h1>📅 לוחות שנה וזמני היום</h1><div class="sub">קישורים ללוחות המקובלים – לבדיקת זמני היום, שבתות וחגים.</div>' + luach_html())
 page('more', '☰ עוד', '<h1>☰ עוד באתר</h1>'
      '<a class="tile" href="../update/">📣 עדכון מהשטח<small>ראיתם מודעה או שינוי בזמני מניין? שלחו טקסט, קישור או תמונה</small></a>'
+     '<a class="tile" href="../syn-update/">🕍 עדכון פרטי בית כנסת<small>תיקון שם, כתובת או מיקום · בית כנסת חסר או שנסגר</small></a>'
      '<a class="tile" href="../luach/">📅 לוחות שנה וזמנים<small>ישיבה, אור החיים, כסא רחמים, חזון שמים, עיתים לבינה</small></a>'
      '<a class="tile" href="../guide/">🎬 סרטון הדרכה<small>איך משתמשים באתר – סרטון קצר עם הסבר קולי</small></a>'
      '<a class="tile" href="https://chat.whatsapp.com/LafdzzRMqi34JExc8g8ijt" target="_blank" rel="noopener">💬 הצטרפות לקבוצת הוואטסאפ<small>עדכוני זמני תפילות ושאלות בקבוצה</small></a>'

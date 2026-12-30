@@ -7,7 +7,7 @@ label{display:block;font-weight:700;margin:8px 0 4px}textarea,input[type=text],i
 textarea{min-height:110px}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1;min-width:90px}
 button{font:inherit;font-weight:800;border:0;border-radius:22px;padding:9px 16px;cursor:pointer;background:#e3e8ef;color:#0b1f4d}button.on,button.pri{background:#0b1f4d;color:#fde68a}button:disabled{opacity:.5}
 .hint{font-size:14px;color:#3c5266}.ok{color:#0a7d32;font-weight:700}.warn{color:#b3540f;font-weight:700}.err{color:#b00020;font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{padding:5px 12px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pics{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.pbtn{flex:1;min-width:140px;text-align:center;font-size:17px;font-weight:800;padding:12px;border-radius:12px;background:#0b1f4d;color:#fde68a;cursor:pointer;margin:0}.chips button{padding:5px 12px;font-size:15px}
 #prev{max-width:100%;max-height:260px;border-radius:10px;margin-top:8px;display:block}.big{width:100%;font-size:19px;padding:12px}
 
 .card{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.1)}.meta{font-size:14px;color:#3c5266;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -17,7 +17,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:22px;padding:9px 16px
 <div class="top"><span>🗂️ ניהול עדכונים מהשטח</span><span id="who"></span></div><main id="m"></main>
 <script>
 const W='https://tefilot-counter.tefilot-batyam.workers.dev',$=id=>document.getElementById(id),m=$('m'),CN={batyam:'בת ים',holon:'חולון'};
-let FULL=false,T=localStorage.getItem('fu_tok'),ME=null,ST='new',CF='',SYN=0;
+let FULL=false,T=localStorage.getItem('fu_tok'),ME=null,ST='new',CF='',SYN=0,KIND=localStorage.getItem('fu_kind')||'time';
 const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 async function api(p,o={}){const r=await fetch(W+p,{...o,headers:{'Content-Type':'application/json',...(T?{Authorization:'Bearer '+T}:{})}});if(r.status==401){localStorage.removeItem('fu_tok');T=null;login();throw new Error('auth')}return p.includes('/img')?r:r.json()}
 function setup(u,inv){m.innerHTML='<div class="box"><h1>ברוכים הבאים 👋</h1><p>זו הכניסה הראשונה שלכם. בחרו סיסמה אישית (לפחות 6 תווים) – בה תשתמשו בכל כניסה מעכשיו.</p><label>סיסמה</label><input type="password" id="p1" autocomplete="new-password"><label>אימות סיסמה</label><input type="password" id="p2" autocomplete="new-password"><br><br><button class="pri" id="go">שמירה וכניסה</button> <span id="e" class="err"></span></div>';
@@ -30,11 +30,12 @@ function login(){m.innerHTML='<div class="box"><h1>כניסת מנהלים</h1><
   if(!j.token)return $('e').textContent=j.error=='setup'?'עדיין לא נבחרה סיסמה – השתמשו בקישור האישי':j.error=='locked'?'יותר מדי ניסיונות – נסו שוב בעוד 10 דקות':'סיסמה שגויה';
   localStorage.setItem('fu_user',$('u').value);T=j.token;localStorage.setItem('fu_tok',T);load()}}
 async function load(){ME=await api('/fu/admin/me');try{localStorage.setItem('tf_nt','1')}catch(e){}$('who').innerHTML=esc(ME.display)+' · <a href="#" id="out" style="color:#fde68a">יציאה</a>';$('out').onclick=async e=>{e.preventDefault();await api('/fu/admin/logout',{method:'POST'});localStorage.removeItem('fu_tok');T=null;$('who').textContent='';login()};FULL&&ME.cities.length>1?dash():list()}
-async function list(){const n=s=>(ME.counts.find(c=>c.status==s)||{}).n||0,m=$('sec')||document.getElementById('m');
- m.innerHTML='<div class="tabs" style="margin-bottom:10px">'+[['new','⏳ ממתינים'],['ok','✔ אושרו'],['no','✖ נדחו']].map(([s,l])=>'<button data-s="'+s+'" class="'+(s==ST?'on':'')+'">'+l+(s=='new'&&n('new')?'<span class="cnt">'+n('new')+'</span>':'')+'</button>').join('')+'</div>'+
+const nNew=k=>((ME[k=='syn'?'scounts':'counts']||[]).find(c=>c.status=='new')||{}).n||0;
+async function list(){const n=s=>((ME[KIND=='syn'?'scounts':'counts']||[]).find(c=>c.status==s)||{}).n||0,inDash=!!$('sec'),m=$('sec')||document.getElementById('m');
+ m.innerHTML=(inDash?'':'<div class="tabs" style="margin-bottom:10px">'+[['time','📣 זמני תפילות'],['syn','🕍 פרטי בתי כנסת']].map(([k,l])=>'<button data-kd="'+k+'" class="'+(k==KIND?'on':'')+'">'+l+(nNew(k)?'<span class="cnt">'+nNew(k)+'</span>':'')+'</button>').join('')+'</div>')+(KIND=='syn'?'<div class="hint" style="margin-bottom:8px">תיקוני שם, כתובת ומיקום, בתי כנסת חסרים או שנסגרו – שנשלחו מדף בתי הכנסת.</div>':'')+'<div class="tabs" style="margin-bottom:10px">'+[['new','⏳ ממתינים'],['ok','✔ אושרו'],['no','✖ נדחו']].map(([s,l])=>'<button data-s="'+s+'" class="'+(s==ST?'on':'')+'">'+l+(s=='new'&&n('new')?'<span class="cnt">'+n('new')+'</span>':'')+'</button>').join('')+'</div>'+
   (ME.cities.length>1?'<select id="cf" style="margin-bottom:10px"><option value="">כל הערים</option><option value="batyam">בת ים</option><option value="holon">חולון</option></select>':'')+'<div id="l">טוען…</div>';
- m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ST=b.dataset.s;list()});if($('cf')){$('cf').value=CF;$('cf').onchange=()=>{CF=$('cf').value;list()}}
- const j=await api('/fu/admin/list?status='+ST),it=j.items.filter(x=>!CF||x.city==CF);
+ m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ST=b.dataset.s;list()});m.querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>{KIND=b.dataset.kd;localStorage.setItem('fu_kind',KIND);ST='new';list()});if($('cf')){$('cf').value=CF;$('cf').onchange=()=>{CF=$('cf').value;list()}}
+ const j=await api('/fu/admin/list?status='+ST+'&kind='+KIND),it=j.items.filter(x=>!CF||x.city==CF);
  $('l').innerHTML=it.length?'':'<div class="box hint" style="text-align:center">אין עדכונים '+(ST=='new'?'ממתינים 🎉':'')+'</div>';
  if(ST=='new'&&it.length>1){const bar=document.createElement('div');bar.className='acts';bar.style.marginBottom='12px';
   bar.innerHTML='<button class="pri" data-all="ok">✔ אישור הכל ('+it.length+')</button><button data-all="no">✖ דחיית הכל ('+it.length+')</button>';
@@ -51,15 +52,15 @@ async function list(){const n=s=>(ME.counts.find(c=>c.status==s)||{}).n||0,m=$('
    (x.ocr?'<details><summary>טקסט שזוהה בתמונה</summary><div class="txt">'+esc(x.ocr)+'</div></details>':'')+
    (x.status!='new'?'<div class="hint">'+(x.status=='ok'?'✔ אושר':'✖ נדחה')+' ע״י '+esc(x.byname)+(x.note?' · '+esc(x.note):'')+'</div>':'')+
    '<div class="acts"><input type="text" class="nt" placeholder="הערה (לא חובה)" value="'+esc(x.note)+'">'+(x.status!='ok'?'<button class="pri" data-a="ok">✔ אישור</button>':'')+(x.status!='no'?'<button data-a="no">✖ דחייה</button>':'')+(x.status!='new'?'<button data-a="new">↩ לממתינים</button>':'')+'</div>'+
-   (x.city=='holon'&&x.status=='new'?'<div class="hint" style="margin-top:6px">לעדכון הזמנים באתר: <a href="../holon/admin-44a3c8470f/" target="_blank">✏️ עורך חולון</a></div>':'');
+   (x.city=='holon'&&x.status=='new'&&KIND=='time'?'<div class="hint" style="margin-top:6px">לעדכון הזמנים באתר: <a href="../holon/admin-44a3c8470f/" target="_blank">✏️ עורך חולון</a></div>':'');
   d.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{b.disabled=true;await api('/fu/admin/set',{method:'POST',body:JSON.stringify({id:x.id,status:b.dataset.a,note:d.querySelector('.nt').value})});ME=await api('/fu/admin/me');list()});
   $('l').appendChild(d);
   if(x.img)api('/fu/admin/img?id='+x.id).then(r=>r.blob()).then(b=>{const u=URL.createObjectURL(b);d.querySelector('.im').innerHTML='<a href="'+u+'" target="_blank"><img src="'+u+'" alt="תמונה שנשלחה"></a>'})}}
-﻿const TABS=[['stats','📊 סטטיסטיקה'],['upd','📣 עדכונים מהשטח'],['links','🔗 קישורים']];
-function dash(){const n=(ME.counts.find(c=>c.status=='new')||{}).n||0,cur=localStorage.getItem('dash_tab')||'stats';
- m.innerHTML='<div class="tabs" id="dt" style="margin-bottom:14px">'+TABS.map(([k,l])=>'<button data-t="'+k+'" class="'+(k==cur?'on':'')+'">'+l+(k=='upd'&&n?'<span class="cnt">'+n+'</span>':'')+'</button>').join('')+'</div><div id="sec"></div>';
+﻿const TABS=[['stats','📊 סטטיסטיקה'],['upd','📣 עדכוני זמנים'],['syn','🕍 עדכוני בתי כנסת'],['links','🔗 קישורים']];
+function dash(){const cur=localStorage.getItem('dash_tab')||'stats';
+ m.innerHTML='<div class="tabs" id="dt" style="margin-bottom:14px">'+TABS.map(([k,l])=>'<button data-t="'+k+'" class="'+(k==cur?'on':'')+'">'+l+((k=='upd'||k=='syn')&&nNew(k=='syn'?'syn':'time')?'<span class="cnt">'+nNew(k=='syn'?'syn':'time')+'</span>':'')+'</button>').join('')+'</div><div id="sec"></div>';
  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{localStorage.setItem('dash_tab',b.dataset.t);dash()});
- ({stats,upd:list,links})[cur]()}
+ ({stats,upd:()=>{KIND='time';ST='new';list()},syn:()=>{KIND='syn';ST='new';list()},links})[cur]()}
 const PN={'/':'ימי החול','/shabbat/':'שבת','/minyan/':'מצא מניין','/batei-knesset/':'בתי כנסת','/holon/':'ימי החול','/holon/minyan/':'מצא מניין','/holon/batei-knesset/':'בתי כנסת'},nf=x=>(x||0).toLocaleString('he-IL');
 function tbl(h,rows){return '<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>'}
 async function stats(){const s=$('sec'),d=localStorage.getItem('dash_d')||'30';
@@ -75,7 +76,7 @@ async function stats(){const s=$('sec'),d=localStorage.getItem('dash_d')||'30';
   '<h2>כמה פעמים נכנס כל מבקר</h2>'+tbl(['מספר כניסות','מבקרים'],fq(e).map(([l,v])=>[l,nf(v)]))+
   '<h2>לפי דף</h2>'+tbl(['עיר','דף','צפיות'],j.pages.map(x=>[x.city=='holon'?'חולון':'בת ים',PN[x.path]||x.path,nf(x.views)]))+
   '<p class="hint">נשמרים רק מספרים מצטברים – בלי IP ובלי מזהה. כניסות מהדפדפן הזה לא נספרות. מי שנכנס מטלפון וממחשב ייספר כשניים.</p>'}
-function links(){const L=[['🌐 האתר',[['בת ים – ימי החול','../'],['שבת','../shabbat/'],['חולון','../holon/'],['📣 טופס עדכון מהשטח','../update/'],['📅 לוחות','../luach/'],['🎬 הדרכה','../guide/']]],
+function links(){const L=[['🌐 האתר',[['בת ים – ימי החול','../'],['שבת','../shabbat/'],['חולון','../holon/'],['📣 טופס עדכון מהשטח','../update/'],['🕍 טופס עדכון בית כנסת','../syn-update/'],['📅 לוחות','../luach/'],['🎬 הדרכה','../guide/']]],
   ['🛠️ ניהול',[['✏️ עורך חולון (חן)','../holon/admin-44a3c8470f/'],['🗂️ מסך העדכונים של חן','../manage/']]],
   ['⚙️ שירותים',[['GitHub – קוד האתר','https://github.com/MichaelBerrebi/tefilot-batyam'],['GitHub Actions','https://github.com/MichaelBerrebi/tefilot-batyam/actions'],['Cloudflare – שרת ומסד נתונים','https://dash.cloudflare.com/']]]];
  $('sec').innerHTML=L.map(([h,a])=>'<div class="box"><h2>'+h+'</h2><div class="chips">'+a.map(([l,u])=>'<a class="lk" href="'+u+'" target="_blank" rel="noopener">'+l+'</a>').join('')+'</div></div>').join('')}

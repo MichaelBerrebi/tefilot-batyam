@@ -28,7 +28,7 @@ $('add').onclick=addSyn;$('syn').onkeydown=e=>{if(e.key=='Enter'){e.preventDefau
 let tm;['text','itext','ltext'].forEach(id=>$(id).oninput=()=>{clearTimeout(tm);tm=setTimeout(show,400)});
 function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function shrink(f){const bm=await createImageBitmap(f);const k=Math.min(1,1400/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);let q=.82,d;do{d=c.toDataURL('image/jpeg',q);q-=.1}while(d.length>1100000&&q>.3);return d}
-$('img').onchange=async()=>{const f=$('img').files[0];if(!f)return;img=await shrink(f);$('prev').src=img;$('prev').hidden=false;ocr='';off.clear();OCR='busy';show();
+$('cam').onchange=$('img').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;img=await shrink(f);$('prev').src=img;$('prev').hidden=false;ocr='';off.clear();OCR='busy';show();
  $('ocrst').textContent='⏳ קורא את הטקסט בתמונה לזיהוי בית הכנסת…';
  try{if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
   const r=await Promise.race([Tesseract.recognize(img,'heb'),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),60000))]);ocr=r.data.text||'';$('ocrst').textContent=''}
@@ -43,4 +43,5 @@ $('send').onclick=async()=>{const text=kind=='text'?$('text').value.trim():$(kin
   const j=await r.json();if(!j.ok)throw new Error(j.error||r.status);
   document.querySelector('main').innerHTML='<div class="box" style="text-align:center;margin-top:30px"><div style="font-size:48px">🙏</div><h1>תודה רבה!</h1><p>העדכון התקבל ויועבר לאישור מנהל '+(city.value=='holon'?'חולון':'בת ים')+'.</p><p><a href="./?c='+city.value+'">שליחת עדכון נוסף</a> · <a href="'+(city.value=='holon'?'../holon/':'../')+'">חזרה לאתר</a></p><p style="margin-top:14px"><a href="https://chat.whatsapp.com/LafdzzRMqi34JExc8g8ijt" target="_blank" rel="noopener">💬 הצטרפות לקבוצת הוואטסאפ</a> · <a href="https://whatsapp.com/channel/0029VaEn5iG8aKvRUgzsKo2m" target="_blank" rel="noopener">📢 ערוץ העדכונים</a></p></div>'}
  catch(e){$('send').disabled=false;$('st').className='err';$('st').textContent='השליחה נכשלה ('+e.message+') – נסו שוב'}};
+if(qs.get('s')){man.push(qs.get('s'));$('det').textContent=''}
 back();fillList();show();
