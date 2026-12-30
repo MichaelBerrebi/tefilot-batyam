@@ -22,7 +22,7 @@ label{display:block;font-weight:700;margin:8px 0 4px}textarea,input[type=text],i
 textarea{min-height:110px}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1;min-width:90px}
 button{font:inherit;font-weight:800;border:0;border-radius:22px;padding:9px 16px;cursor:pointer;background:#e3e8ef;color:#0b1f4d}button.on,button.pri{background:#0b1f4d;color:#fde68a}button:disabled{opacity:.5}
 .hint{font-size:14px;color:#3c5266}.ok{color:#0a7d32;font-weight:700}.warn{color:#b3540f;font-weight:700}.err{color:#b00020;font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pics{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.pbtn{flex:1;min-width:140px;text-align:center;font-size:17px;font-weight:800;padding:12px;border-radius:12px;background:#0b1f4d;color:#fde68a;cursor:pointer;margin:0}.chips button{padding:5px 12px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.nodet{display:block;color:#b00020!important;background:#fde8eb;border:2px solid #b00020;border-radius:10px;padding:8px 10px;font-weight:800}.pics{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.pbtn{flex:1;min-width:140px;text-align:center;font-size:17px;font-weight:800;padding:12px;border-radius:12px;background:#0b1f4d;color:#fde68a;cursor:pointer;margin:0}.chips button{padding:5px 12px;font-size:15px}
 #prev{max-width:100%;max-height:260px;border-radius:10px;margin-top:8px;display:block}.big{width:100%;font-size:19px;padding:12px}
 '''
 
@@ -72,7 +72,7 @@ function show(){const has=kind=='text'?$('text').value.trim():kind=='image'?img:
  sel=c.filter(l=>!off.has(l)).concat(man.filter(l=>!c.includes(l)));
  c.concat(man.filter(l=>!c.includes(l))).forEach(l=>chip(l,sel.includes(l)));$('pick').hidden=false;
  if(sel.length){$('det').className='ok';$('det').textContent=(sel.length==1?'✔ בית הכנסת: ':'✔ העדכון יישלח עבור '+sel.length+' בתי כנסת:')+(c.length?' (לחיצה מבטלת או מחזירה)':'')}
- else{$('det').className='warn';$('det').textContent=kind=='image'&&OCR==='busy'?'⏳ קורא את הטקסט בתמונה…':c.length?'בחרו את בתי הכנסת הרלוונטיים:':'לא הצלחנו לזהות את בית הכנסת – אנא ציינו אותו:'}}
+ else{const busy=kind=='image'&&OCR==='busy';$('det').className=busy?'warn':'err nodet';$('det').textContent=busy?'⏳ קורא את הטקסט בתמונה…':(c.length?'⚠️ לא נבחר בית כנסת – ':'⚠️ שם בית הכנסת לא זוהה – ')+'העדכון לא ייקלט עד שתבחרו בית כנסת '+(c.length?'מהאפשרויות למטה':'בשדה למטה')}}
 function addSyn(){const v=$('syn').value.trim();if(!v)return;if(!man.includes(v))man.push(v);off.delete(v);$('syn').value='';show()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!=kind);off.clear();show()});
 city.onchange=()=>{localStorage.setItem('fu_city',city.value);back();fillList();off.clear();man=[];show()};
@@ -89,7 +89,7 @@ $('link').onchange=async()=>{const u=$('link').value.trim();linkTxt='';linkTitle
  try{const r=await (await fetch(W+'/fu/link?url='+encodeURIComponent(u))).json();linkTitle=r.title||'';linkTxt=linkTitle+' '+(r.text||'');$('linkst').textContent=r.title?'📄 '+r.title:''}catch(e){$('linkst').textContent=''}off.clear();show()};
 $('send').onclick=async()=>{const text=kind=='text'?$('text').value.trim():$(kind=='image'?'itext':'ltext').value.trim(),link=kind=='link'?$('link').value.trim():'';
  if(kind=='text'&&!text||kind=='image'&&!img||kind=='link'&&!/^https?:\/\//i.test(link)){$('st').className='err';$('st').textContent=kind=='link'?'הדביקו קישור תקין':kind=='image'?'בחרו תמונה':'כתבו את העדכון';return}
- addSyn();if(!sel.length){$('pick').hidden=false;$('st').className='err';$('st').textContent='אנא ציינו את בית הכנסת';$('syn').focus();return}
+ addSyn();if(!sel.length){$('pick').hidden=false;$('st').className='err nodet';$('st').textContent='❌ העדכון לא נקלט – שם בית הכנסת לא זוהה. בחרו בית כנסת מהרשימה (או כתבו שם וכתובת) ושלחו שוב.';$('det').scrollIntoView({behavior:'smooth',block:'center'});$('syn').focus();return}
  $('send').disabled=true;$('st').className='hint';$('st').textContent='⏳ שולח…';
  try{const r=await fetch(W+'/fu/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({city:city.value,text,link,image:kind=='image'?img:'',ocr:kind=='image'?ocr.slice(0,4000):'',syn:sel.join(' · '),auto:!man.length,name:$('nm').value,contact:$('ct').value})});
   const j=await r.json();if(!j.ok)throw new Error(j.error||r.status);

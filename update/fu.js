@@ -20,7 +20,7 @@ function show(){const has=kind=='text'?$('text').value.trim():kind=='image'?img:
  sel=c.filter(l=>!off.has(l)).concat(man.filter(l=>!c.includes(l)));
  c.concat(man.filter(l=>!c.includes(l))).forEach(l=>chip(l,sel.includes(l)));$('pick').hidden=false;
  if(sel.length){$('det').className='ok';$('det').textContent=(sel.length==1?'✔ בית הכנסת: ':'✔ העדכון יישלח עבור '+sel.length+' בתי כנסת:')+(c.length?' (לחיצה מבטלת או מחזירה)':'')}
- else{$('det').className='warn';$('det').textContent=kind=='image'&&OCR==='busy'?'⏳ קורא את הטקסט בתמונה…':c.length?'בחרו את בתי הכנסת הרלוונטיים:':'לא הצלחנו לזהות את בית הכנסת – אנא ציינו אותו:'}}
+ else{const busy=kind=='image'&&OCR==='busy';$('det').className=busy?'warn':'err nodet';$('det').textContent=busy?'⏳ קורא את הטקסט בתמונה…':(c.length?'⚠️ לא נבחר בית כנסת – ':'⚠️ שם בית הכנסת לא זוהה – ')+'העדכון לא ייקלט עד שתבחרו בית כנסת '+(c.length?'מהאפשרויות למטה':'בשדה למטה')}}
 function addSyn(){const v=$('syn').value.trim();if(!v)return;if(!man.includes(v))man.push(v);off.delete(v);$('syn').value='';show()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!=kind);off.clear();show()});
 city.onchange=()=>{localStorage.setItem('fu_city',city.value);back();fillList();off.clear();man=[];show()};
@@ -37,7 +37,7 @@ $('link').onchange=async()=>{const u=$('link').value.trim();linkTxt='';linkTitle
  try{const r=await (await fetch(W+'/fu/link?url='+encodeURIComponent(u))).json();linkTitle=r.title||'';linkTxt=linkTitle+' '+(r.text||'');$('linkst').textContent=r.title?'📄 '+r.title:''}catch(e){$('linkst').textContent=''}off.clear();show()};
 $('send').onclick=async()=>{const text=kind=='text'?$('text').value.trim():$(kind=='image'?'itext':'ltext').value.trim(),link=kind=='link'?$('link').value.trim():'';
  if(kind=='text'&&!text||kind=='image'&&!img||kind=='link'&&!/^https?:\/\//i.test(link)){$('st').className='err';$('st').textContent=kind=='link'?'הדביקו קישור תקין':kind=='image'?'בחרו תמונה':'כתבו את העדכון';return}
- addSyn();if(!sel.length){$('pick').hidden=false;$('st').className='err';$('st').textContent='אנא ציינו את בית הכנסת';$('syn').focus();return}
+ addSyn();if(!sel.length){$('pick').hidden=false;$('st').className='err nodet';$('st').textContent='❌ העדכון לא נקלט – שם בית הכנסת לא זוהה. בחרו בית כנסת מהרשימה (או כתבו שם וכתובת) ושלחו שוב.';$('det').scrollIntoView({behavior:'smooth',block:'center'});$('syn').focus();return}
  $('send').disabled=true;$('st').className='hint';$('st').textContent='⏳ שולח…';
  try{const r=await fetch(W+'/fu/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({city:city.value,text,link,image:kind=='image'?img:'',ocr:kind=='image'?ocr.slice(0,4000):'',syn:sel.join(' · '),auto:!man.length,name:$('nm').value,contact:$('ct').value})});
   const j=await r.json();if(!j.ok)throw new Error(j.error||r.status);
