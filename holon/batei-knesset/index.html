@@ -70,8 +70,21 @@ function render(){const q=N(document.getElementById('q').value);let c=0,last=nul
  document.getElementById('e').style.display=c?'none':'block';}
 document.getElementById('q').addEventListener('input',render);
 {const HC=location.pathname.includes('/holon/'),B=HC?'../../':'../',C=HC?'holon':'batyam';
- for(const li of ALL){const nm=li.querySelector('.n').textContent,ad=(li.querySelector('.a a')||{}).textContent||'',lb=nm+(ad?' – '+ad.replace('📍','').trim():''),d=document.createElement('div');d.className='ed';
-  d.innerHTML='<a href="'+B+'update/?c='+C+'&s='+encodeURIComponent(lb)+'">🕒 עדכון זמנים</a><a href="'+B+'syn-update/?c='+C+'&s='+encodeURIComponent(lb)+'">✏️ תיקון פרטים</a>';li.appendChild(d);}
+ const ed=li=>{(li.querySelector('.ed')||{remove(){}}).remove();const nm=li.querySelector('.n').textContent,ad=(li.querySelector('.a a')||{}).textContent||'',lb=nm+(ad?' – '+ad.replace('📍','').trim():''),d=document.createElement('div');d.className='ed';
+  d.innerHTML='<a href="'+B+'update/?c='+C+'&s='+encodeURIComponent(lb)+'">🕒 עדכון זמנים</a><a href="'+B+'syn-update/?c='+C+'&s='+encodeURIComponent(lb)+'">✏️ תיקון פרטים</a>';li.appendChild(d);};
+ ALL.forEach(ed);
+ const NN=s=>N(s).replace(/ /g,''),CT=HC?'חולון':'בת ים',setAddr=(li,ad)=>{const m=/^(.*?)\s*(\d+\S*)?$/.exec(ad.trim()),st=m[1]||ad,num=m[2]||'';
+  li.querySelector('.a').innerHTML='<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ad+', '+CT)+'" target="_blank" rel="noopener">📍 '+E(ad)+'</a>';
+  li.dataset.st=N(st);li.dataset.sn=st;li.dataset.num=parseInt(num)||0;};
+ fetch('https://tefilot-counter.tefilot-batyam.workers.dev/fu/synfix?city='+C).then(r=>r.json()).then(F=>{if(!F.length)return;
+  for(const f of F){const i=ALL.findIndex(li=>NN(li.querySelector('.n').textContent)==NN(f.name));let li=ALL[i];
+   if(f.op=='closed'){if(li){ALL.splice(i,1);li.remove();}continue;}
+   if(!li){if(f.op!='new'&&!f.addr)continue;li=document.createElement('li');li.innerHTML='<div class="n"></div><div class="a"><span class="na">כתובת לא ידועה</span></div>';li.querySelector('.n').textContent=f.name;li.dataset.st='תתת';li.dataset.sn='ללא כתובת';li.dataset.num=0;
+    const k=ALL.findIndex(x=>x.querySelector('.n').textContent.localeCompare(f.name,'he')>0);ALL.splice(k<0?ALL.length:k,0,li);}
+   if(f.newname)li.querySelector('.n').textContent=f.newname;if(f.addr)setAddr(li,f.addr);
+   if(f.lat!=null&&f.lon!=null){li.dataset.lat=f.lat;li.dataset.lon=f.lon;li.dataset.ap=0;}
+   li.dataset.s=N(li.querySelector('.n').textContent+' '+((li.querySelector('.a a')||{}).textContent||'')+' '+((li.querySelector('.x')||{}).textContent||''));ed(li);}
+  document.querySelector('.sub').textContent=document.querySelector('.sub').textContent.replace(/^\d+/,ALL.length);render();if(view=='map')drawMap();}).catch(()=>{});
  const f=document.createElement('div');f.className='addsyn';f.innerHTML='<a href="'+B+'syn-update/?c='+C+'&k=new">➕ בית כנסת חסר ברשימה?</a><a href="'+B+'syn-update/?c='+C+'">✏️ תיקון פרטי בית כנסת</a>';
  document.getElementById('e').after(f);}
 let map=null,layer=null,view='list',win=0;const WT={30:'בחצי השעה הקרובה',60:'בשעה הקרובה',120:'בשעתיים הקרובות'};

@@ -153,11 +153,12 @@ if(qs.get('s'))$('syn').value=qs.get('s');upd();
 </script></body></html>'''
 
 MANAGE = '''<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>ניהול עדכונים מהשטח</title><style>__CSS__
+<title>ניהול עדכונים מהשטח</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><style>__CSS__
+body,button,input,select,textarea,table{font-family:'Heebo',system-ui,Arial,sans-serif}h1,h2,.syn,.sc b{font-weight:800}
 .card{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.1)}.meta{font-size:14px;color:#3c5266;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .syn{font-weight:800;font-size:18px;margin:4px 0}.badge{font-size:12px;border-radius:10px;padding:1px 8px;background:#e3e8ef;margin-right:6px;font-weight:700}.badge.a{background:#d9f2e2;color:#0a7d32}
 .txt{white-space:pre-wrap;background:#f6f8fb;border-radius:10px;padding:8px 10px;margin:6px 0}.card img{max-width:100%;max-height:420px;border-radius:10px;cursor:zoom-in}
-.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.acts input{flex:1;min-width:160px}details{font-size:14px;color:#3c5266}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.sc{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.1)}.sc b{display:block;font-size:30px;color:#0d3b66}.sc span{font-size:14px;color:#3c5266}table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.1);font-size:15px}th,td{padding:7px 9px;text-align:right;border-bottom:1px solid #e3e8ef}th{background:#0b1f4d;color:#fde68a}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}a.lk{display:inline-block;text-decoration:none;font-weight:800;border-radius:22px;padding:7px 14px;background:#0b1f4d;color:#fde68a}.cnt{background:#b00020;color:#fff;border-radius:10px;padding:0 7px;font-size:13px;margin-right:4px}</style></head><body>
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.acts input{flex:1;min-width:160px}details{font-size:14px;color:#3c5266}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.sc{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.1)}.sc b{display:block;font-size:30px;color:#0d3b66}.sc span{font-size:14px;color:#3c5266}table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.1);font-size:15px}th,td{padding:7px 9px;text-align:right;border-bottom:1px solid #e3e8ef}th{background:#0b1f4d;color:#fde68a}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}a.lk{display:inline-block;text-decoration:none;font-weight:800;border-radius:22px;padding:7px 14px;background:#0b1f4d;color:#fde68a}.apl{background:#fff8e1;border:1px solid #f4c430;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:15px}.apl input,.apl select{margin-top:2px}.cnt{background:#b00020;color:#fff;border-radius:10px;padding:0 7px;font-size:13px;margin-right:4px}</style></head><body>
 <div class="top"><span>🗂️ ניהול עדכונים מהשטח</span><span id="who"></span></div><main id="m"></main>
 <script>
 const W='__W__',$=id=>document.getElementById(id),m=$('m'),CN={batyam:'בת ים',holon:'חולון'};
@@ -175,6 +176,14 @@ function login(){m.innerHTML='<div class="box"><h1>כניסת מנהלים</h1><
   localStorage.setItem('fu_user',$('u').value);T=j.token;localStorage.setItem('fu_tok',T);load()}}
 async function load(){ME=await api('/fu/admin/me');try{localStorage.setItem('tf_nt','1')}catch(e){}$('who').innerHTML=esc(ME.display)+' · <a href="#" id="out" style="color:#fde68a">יציאה</a>';$('out').onclick=async e=>{e.preventDefault();await api('/fu/admin/logout',{method:'POST'});localStorage.removeItem('fu_tok');T=null;$('who').textContent='';login()};FULL&&ME.cities.length>1?dash():list()}
 const nNew=k=>((ME[k=='syn'?'scounts':'counts']||[]).find(c=>c.status=='new')||{}).n||0;
+function parseSyn(x){const L=(x.text||'').split(String.fromCharCode(10)),g=k=>{const l=L.find(l=>l.startsWith(k));return l?l.slice(k.length).trim():''};
+ const op=L[0].includes('➕')?'new':L[0].includes('🚫')?'closed':'fix',syn=x.syn||'',geo=g('📍 מיקום:').split(',');
+ return {op,name:op=='new'?syn:syn.split(' – ')[0],newname:'',addr:g('כתובת נכונה:')||g('כתובת:'),lat:geo[0]||'',lon:geo[1]||''}}
+function synForm(x){const a=parseSyn(x),f=(k,l,v,ph)=>'<label style="display:block;margin-top:4px">'+l+'<input type="text" data-ap="'+k+'" value="'+esc(v)+'" placeholder="'+(ph||'')+'"></label>';
+ return '<div class="apl"><b>🔧 מה יתעדכן באתר באישור:</b><label style="display:block;margin-top:4px">פעולה<select data-ap="op"><option value="fix">✏️ תיקון פרטים</option><option value="new">➕ הוספת בית כנסת</option><option value="closed">🚫 הסרה מהרשימה (נסגר)</option></select></label>'+
+  f('name','שם בית הכנסת (כמו ברשימה)',a.name)+f('newname','שם חדש (רק אם השם משתנה)','','השאירו ריק אם השם לא משתנה')+f('addr','כתובת',a.addr,'רחוב ומספר')+
+  f('geo','מיקום במפה (קו רוחב, קו אורך)',a.lat?a.lat+','+a.lon:'','לדוגמה 32.0201,34.7512')+'<div class="hint">השדות מולאו אוטומטית מהעדכון – אפשר לתקן לפני האישור.</div></div>'}
+function readApply(d,x){const v=k=>(d.querySelector('[data-ap="'+k+'"]')||{}).value||'';if(!d.querySelector('[data-ap]'))return parseSyn(x);const g=v('geo').split(',');return {op:v('op'),name:v('name'),newname:v('newname'),addr:v('addr'),lat:g[0]||'',lon:g[1]||''}}
 async function list(){const n=s=>((ME[KIND=='syn'?'scounts':'counts']||[]).find(c=>c.status==s)||{}).n||0,inDash=!!$('sec'),m=$('sec')||document.getElementById('m');
  m.innerHTML=(inDash?'':'<div class="tabs" style="margin-bottom:10px">'+[['time','📣 זמני תפילות'],['syn','🕍 פרטי בתי כנסת']].map(([k,l])=>'<button data-kd="'+k+'" class="'+(k==KIND?'on':'')+'">'+l+(nNew(k)?'<span class="cnt">'+nNew(k)+'</span>':'')+'</button>').join('')+'</div>')+(KIND=='syn'?'<div class="hint" style="margin-bottom:8px">תיקוני שם, כתובת ומיקום, בתי כנסת חסרים או שנסגרו – שנשלחו מדף בתי הכנסת.</div>':'')+'<div class="tabs" style="margin-bottom:10px">'+[['new','⏳ ממתינים'],['ok','✔ אושרו'],['no','✖ נדחו']].map(([s,l])=>'<button data-s="'+s+'" class="'+(s==ST?'on':'')+'">'+l+(s=='new'&&n('new')?'<span class="cnt">'+n('new')+'</span>':'')+'</button>').join('')+'</div>'+
   (ME.cities.length>1?'<select id="cf" style="margin-bottom:10px"><option value="">כל הערים</option><option value="batyam">בת ים</option><option value="holon">חולון</option></select>':'')+'<div id="l">טוען…</div>';
@@ -186,7 +195,7 @@ async function list(){const n=s=>((ME[KIND=='syn'?'scounts':'counts']||[]).find(
   bar.querySelectorAll('[data-all]').forEach(b=>b.onclick=async()=>{const ok=b.dataset.all=='ok';
    if(!confirm((ok?'לאשר':'לדחות')+' את כל '+it.length+' העדכונים הממתינים'+(CF?' ב'+CN[CF]:'')+'?'))return;
    bar.querySelectorAll('button').forEach(x=>x.disabled=true);let n=0;
-   for(const x of it){b.textContent='⏳ '+(++n)+'/'+it.length;await api('/fu/admin/set',{method:'POST',body:JSON.stringify({id:x.id,status:b.dataset.all,note:(ok?'אושר':'נדחה')+' במסגרת פעולה קבוצתית'})})}
+   for(const x of it){b.textContent='⏳ '+(++n)+'/'+it.length;await api('/fu/admin/set',{method:'POST',body:JSON.stringify({id:x.id,status:b.dataset.all,note:(ok?'אושר':'נדחה')+' במסגרת פעולה קבוצתית',apply:KIND=='syn'&&ok?parseSyn(x):undefined})})}
    ME=await api('/fu/admin/me');list()});
   $('l').appendChild(bar)}
  for(const x of it){const d=document.createElement('div');d.className='card';const dt=new Date(x.ts);
@@ -194,11 +203,11 @@ async function list(){const n=s=>((ME[KIND=='syn'?'scounts':'counts']||[]).find(
    '<div class="syn">🕍 '+esc(x.syn||'לא צוין').split(' · ').join('<br>🕍 ')+'<span class="badge'+(x.auto?' a':'')+'">'+(x.auto?'זוהה אוטומטית':'צוין/נוסף ע״י השולח')+'</span></div>'+
    (x.text?'<div class="txt">'+esc(x.text)+'</div>':'')+(x.link?'<div>🔗 <a href="'+esc(x.link)+'" target="_blank" rel="noopener" dir="ltr">'+esc(x.link)+'</a></div>':'')+(x.img?'<div class="im">⏳ טוען תמונה…</div>':'')+
    (x.ocr?'<details><summary>טקסט שזוהה בתמונה</summary><div class="txt">'+esc(x.ocr)+'</div></details>':'')+
-   (x.status!='new'?'<div class="hint">'+(x.status=='ok'?'✔ אושר':'✖ נדחה')+' ע״י '+esc(x.byname)+(x.note?' · '+esc(x.note):'')+'</div>':'')+
-   '<div class="acts"><input type="text" class="nt" placeholder="הערה (לא חובה)" value="'+esc(x.note)+'">'+(x.status!='ok'?'<button class="pri" data-a="ok">✔ אישור</button>':'')+(x.status!='no'?'<button data-a="no">✖ דחייה</button>':'')+(x.status!='new'?'<button data-a="new">↩ לממתינים</button>':'')+'</div>'+
+   (x.status!='new'?'<div class="hint">'+(x.status=='ok'?(KIND=='syn'?'✔ אושר ועודכן באתר':'✔ אושר'):'✖ נדחה')+' ע״י '+esc(x.byname)+(x.note?' · '+esc(x.note):'')+'</div>':'')+
+   (KIND=='syn'&&x.status!='ok'?synForm(x):'')+'<div class="acts"><input type="text" class="nt" placeholder="הערה (לא חובה)" value="'+esc(x.note)+'">'+(x.status!='ok'?'<button class="pri" data-a="ok">✔ אישור</button>':'')+(x.status!='no'?'<button data-a="no">✖ דחייה</button>':'')+(x.status!='new'?'<button data-a="new">↩ לממתינים</button>':'')+'</div>'+
    (x.city=='holon'&&x.status=='new'&&KIND=='time'?'<div class="hint" style="margin-top:6px">לעדכון הזמנים באתר: <a href="../holon/admin-44a3c8470f/" target="_blank">✏️ עורך חולון</a></div>':'');
-  d.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{b.disabled=true;await api('/fu/admin/set',{method:'POST',body:JSON.stringify({id:x.id,status:b.dataset.a,note:d.querySelector('.nt').value})});ME=await api('/fu/admin/me');list()});
-  $('l').appendChild(d);
+  d.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{b.disabled=true;await api('/fu/admin/set',{method:'POST',body:JSON.stringify({id:x.id,status:b.dataset.a,note:d.querySelector('.nt').value,apply:KIND=='syn'&&b.dataset.a=='ok'?readApply(d,x):undefined})});ME=await api('/fu/admin/me');list()});
+  $('l').appendChild(d);if(d.querySelector('[data-ap=op]'))d.querySelector('[data-ap=op]').value=parseSyn(x).op;
   if(x.img)api('/fu/admin/img?id='+x.id).then(r=>r.blob()).then(b=>{const u=URL.createObjectURL(b);d.querySelector('.im').innerHTML='<a href="'+u+'" target="_blank"><img src="'+u+'" alt="תמונה שנשלחה"></a>'})}}
 ﻿const TABS=[['stats','📊 סטטיסטיקה'],['upd','📣 עדכוני זמנים'],['syn','🕍 עדכוני בתי כנסת'],['links','🔗 קישורים']];
 function dash(){const cur=localStorage.getItem('dash_tab')||'stats';
