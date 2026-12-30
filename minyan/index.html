@@ -140,9 +140,10 @@ function showZm(){if(document.getElementById('sel').options.length>1)nowLine();c
 document.getElementById('sel').addEventListener('change',()=>{userPick=true;const v=document.getElementById('sel').value;history.replaceState(null,'',v?'#m='+encodeURIComponent(v):location.pathname+location.search);show(true);});
 let userPick=false;fill();{const m=/[#&]m=([^&]+)/.exec(location.hash),sel=document.getElementById('sel');if(m){sel.value=decodeURIComponent(m[1]);if(sel.value){userPick=true;show();}}}
 function autoNetz(){const sel=document.getElementById('sel');if(userPick)return;
- const n=nowMin(),ar=D.cats.filter(c=>c.id.startsWith('ar_')).flatMap(c=>c.items.map(i=>i.t)),sh=D.cats.find(c=>c.id=='sh_netz');
- if(!ar.length||!sh)return;const lastAr=Math.max(...ar),netzEnd=Math.max(...sh.items.map(i=>i.t));
- const want=(n>lastAr||n<=netzEnd)?'sh_netz':'';if(sel.value!=want&&(want||autoSet)){sel.value=want;autoSet=!!want;show();}}
+ // default: the category holding the next upcoming minyan; after the last minyan of the day – tomorrow's netz shacharit
+ const n=nowMin();let want='',best=1e9;for(const c of D.cats){const nx=Math.min(...c.items.map(i=>i.t).filter(t=>t>=n));if(nx<best){best=nx;want=c.id;}}
+ if(!want)want=D.cats.some(c=>c.id=='sh_netz')?'sh_netz':(D.cats[0]||{}).id||'';
+ if(want&&sel.value!=want){sel.value=want;autoSet=true;show();}}
 let autoSet=false;autoNetz();
 function cityState(){const v=document.getElementById('sel').value;return v?'#m='+encodeURIComponent(v):'';}
 setInterval(()=>{fill();show();autoNetz();},60000);
