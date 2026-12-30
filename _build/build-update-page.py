@@ -191,7 +191,7 @@ function prayLines(t){const NL=String.fromCharCode(10),
  const out=[];for(let i=0;i<L.length;i++){const l=L[i];if(RT.test(l))continue;const tm=TM.test(l),pr=P.test(l);
   if(pr&&(tm||/[0-9]/.test(l)||AF.test(l)))out.push(l);else if(tm&&!X.test(l)&&i>0&&P.test(L[i-1])&&!/[0-9]/.test(L[i-1])&&!RT.test(L[i-1]))out.push(L[i-1]+' '+l);
   else if(pr&&i+1<L.length&&TM.test(L[i+1])&&!P.test(L[i+1])&&!X.test(L[i+1])&&!RT.test(L[i+1])){out.push(l+' '+L[i+1]);i++;}}
- return [...new Set(out)].join(NL)}
+ return [...new Set(out.map(l=>l.replace(/ (וקראת|עונג|תניא|מוסר|שיעור|גמרא|הלכה|דרשה|מו"ר|מו״ר|הרב|תהילים|תהלים).*$/,'').trim()).filter(l=>l.length>2))].join(NL)}
 async function list(){const n=s=>((ME[KIND=='syn'?'scounts':'counts']||[]).find(c=>c.status==s)||{}).n||0,inDash=!!$('sec'),m=$('sec')||document.getElementById('m');
  m.innerHTML=(inDash?'':'<div class="tabs" style="margin-bottom:10px">'+[['time','📣 זמני תפילות'],['syn','🕍 פרטי בתי כנסת']].map(([k,l])=>'<button data-kd="'+k+'" class="'+(k==KIND?'on':'')+'">'+l+(nNew(k)?'<span class="cnt">'+nNew(k)+'</span>':'')+'</button>').join('')+'</div>')+(KIND=='syn'?'<div class="hint" style="margin-bottom:8px">תיקוני שם, כתובת ומיקום, בתי כנסת חסרים או שנסגרו – שנשלחו מדף בתי הכנסת.</div>':'')+'<div class="tabs" style="margin-bottom:10px">'+[['new','⏳ ממתינים'],['ok','✔ אושרו'],['no','✖ נדחו']].map(([s,l])=>'<button data-s="'+s+'" class="'+(s==ST?'on':'')+'">'+l+(s=='new'&&n('new')?'<span class="cnt">'+n('new')+'</span>':'')+'</button>').join('')+'</div>'+
   (ME.cities.length>1?'<select id="cf" style="margin-bottom:10px"><option value="">כל הערים</option><option value="batyam">בת ים</option><option value="holon">חולון</option></select>':'')+'<div id="l">טוען…</div>';
