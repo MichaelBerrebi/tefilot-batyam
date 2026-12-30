@@ -24,7 +24,7 @@ li:last-child{border-bottom:0}
 .nav{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
 .nav a{background:#0d3b66;color:#fff;text-decoration:none;padding:8px 14px;border-radius:20px;font-size:15px}
 .zm{background:#0d3b66;color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.zm .zd{font-size:15px;font-weight:700;color:#0d3b66;margin:-4px 0 6px}.zm .zh{font-size:19px;font-weight:800;color:#0d3b66;background:#f4c430;margin:-12px -14px 8px;padding:9px 14px;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center}.zm .clk{font-size:26px;font-weight:800;direction:ltr;background:#0d3b66;color:#f4c430;border-radius:8px;padding:0 10px;line-height:1.3}.zm .bl{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.zm .zd{font-size:16px;font-weight:700;color:#fde68a;margin:-2px 0 6px}.zm .zh{font-size:19px;font-weight:800;color:#0d3b66;background:#f4c430;margin:-12px -14px 8px;padding:9px 14px;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center}.zm .clk{font-size:26px;font-weight:800;direction:ltr;background:#0d3b66;color:#f4c430;border-radius:8px;padding:0 10px;line-height:1.3}.zm .bl{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
 .zm .zr{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid rgba(255,255,255,.15);font-size:18px}
 .zm .zr:first-of-type{border-top:0}
 .zm .zt{display:flex;align-items:baseline;gap:8px;direction:rtl}.zm .ztm{font-weight:700;font-size:21px;color:#f4c430;direction:ltr;min-width:3em;text-align:left}
@@ -77,15 +77,16 @@ function order(){const n=nowMin();return D.cats.map(c=>{const ts=c.items.map(i=>
 function fill(){const sel=document.getElementById('sel'),v=sel.value;sel.length=1;
  for(const o of order()){const op=document.createElement('option');op.value=o.c.id;
   op.textContent=o.c.name+' (⁦'+hm(o.start)+(o.end>o.start?'–'+hm(o.end):'')+'⁩)'+(o.live?' · עכשיו':o.past?' · למחר':'');sel.appendChild(op);}
- sel.value=v;document.getElementById('now').textContent='השעה עכשיו '+hm(nowMin())+' · הרשימה מסודרת לפי מה שקרוב עכשיו';}
-function show(){const id=document.getElementById('sel').value,res=document.getElementById('res');
+ sel.value=v;nowLine();}
+function nowLine(){document.getElementById('now').textContent='השעה עכשיו '+hm(nowMin())+' · הרשימה מסודרת לפי מה שקרוב עכשיו';}
+function show(scroll){const id=document.getElementById('sel').value,res=document.getElementById('res');
  if(!id){res.innerHTML='';return;}const c=D.cats.find(x=>x.id==id),n=nowMin();const g=[];
  for(const i of c.items){let last=g[g.length-1];if(!last||last.label!=i.label){last={label:i.label,t:i.t,items:[]};g.push(last);}last.items.push(i);}
- const allPast=g.every(x=>x.t<n);let nextDone=false;res.innerHTML=g.map(x=>{const past=x.t<n&&!allPast;let tag='';if(!past&&!nextDone){tag='<span class="tag">הבא בתור</span>';nextDone=true;}
+ const allPast=g.every(x=>x.t<n);let nextDone=false;res.innerHTML=g.filter(x=>allPast||x.t>=n).map(x=>{const past=x.t<n&&!allPast;let tag='';if(!past&&!nextDone){tag='<span class="tag">הבא בתור</span>';nextDone=true;}
   return '<div class="grp'+(past?' past':'')+'"><div class="gt"><span>'+E(x.label)+'</span>'+tag+'</div><ul>'+
   x.items.map(i=>'<li><span class="n'+(i.upd?' u':'')+'">'+E(i.name)+'</span>'+(i.addr?' <span class="ad">'+E(i.addr)+'</span>':'')+(i.note?'<span class="x">'+E(i.note)+'</span>':'')+'</li>').join('')+'</ul></div>';}).join('')||'<div class="empty">אין מניינים</div>';
  if(allPast)res.insertAdjacentHTML('afterbegin','<div class="empty">כל המניינים בקטגוריה זו כבר התקיימו היום – אלה הזמנים למחר</div>');
- const f=res.querySelector('.grp:not(.past)');if(f)f.scrollIntoView({behavior:'smooth',block:'nearest'});}
+ if(scroll)document.querySelector('.panel').scrollIntoView({behavior:'smooth',block:'start'});}
 const LAT=32.017,LON=34.75,R=Math.PI/180;
 function ymdIL(d){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(d).split('-');return [+p[0],+p[1],+p[2]];}
 function sunEv(y,m,d,alt,rise){const J0=Date.UTC(y,m-1,d)/864e5+2440587.5;let t=12;
@@ -115,7 +116,7 @@ function hebDate(now,z){const night=now>=z.shkia,d=new Date(now.getTime()+(night
  const s=gem(+P.day)+' '+(HM[P.month]||P.month)+' '+gem(+P.year%1000);
  return (night?'אור ל':(wd=='ש'?'שבת':'יום '+wd+'׳')+', ')+s;}
 const fmt=d=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
-function showZm(){const now=new Date(),[y,m,d]=ymdIL(now),z=zmanim(y,m,d),A=z.alt;let rows,head,note='';
+function showZm(){if(document.getElementById('sel').options.length>1)nowLine();const now=new Date(),[y,m,d]=ymdIL(now),z=zmanim(y,m,d),A=z.alt;let rows,head,note='';
  const nx=new Date(Date.UTC(y,m-1,d+1)),A2=altZm(nx.getUTCFullYear(),nx.getUTCMonth()+1,nx.getUTCDate());
  const tt='זמן טלית ותפילין – ״משיכיר״, כשהשחר מאיר מספיק כדי להבחין';
  if(now<z.alot){const pv=new Date(Date.UTC(y,m-1,d-1)),zp=zmanim(pv.getUTCFullYear(),pv.getUTCMonth()+1,pv.getUTCDate());
@@ -136,7 +137,7 @@ function showZm(){const now=new Date(),[y,m,d]=ymdIL(now),z=zmanim(y,m,d),A=z.al
   rows.map(([n,t,al])=>'<div class="zr'+(t<now?' done':'')+'"><span>'+n+'</span><span class="zt">'+altS(t,al)+'<b class="ztm">'+fmt(t)+'</b></span></div>').join('')+
   (note?'<div class="zn">'+note+'</div>':'')+(hasAlt?'<div class="zn">'+(leg.length==1&&leg[0].endsWith(MP)?'(בסוגריים – '+leg[0]+')':'(בסוגריים – חישוב לפי מעלות)<br>'+leg.join('<br>'))+'</div>':'');}
 {const [a,b,c]=ymdIL(new Date());if(a*1e4+b*100+c>20270220)document.getElementById('shovavim').remove();}showZm();setInterval(showZm,10000);document.getElementById('ttl').textContent=D.title;
-document.getElementById('sel').addEventListener('change',()=>{userPick=true;const v=document.getElementById('sel').value;history.replaceState(null,'',v?'#m='+encodeURIComponent(v):location.pathname+location.search);show();});
+document.getElementById('sel').addEventListener('change',()=>{userPick=true;const v=document.getElementById('sel').value;history.replaceState(null,'',v?'#m='+encodeURIComponent(v):location.pathname+location.search);show(true);});
 let userPick=false;fill();{const m=/[#&]m=([^&]+)/.exec(location.hash),sel=document.getElementById('sel');if(m){sel.value=decodeURIComponent(m[1]);if(sel.value){userPick=true;show();}}}
 function autoNetz(){const sel=document.getElementById('sel');if(userPick)return;
  const n=nowMin(),ar=D.cats.filter(c=>c.id.startsWith('ar_')).flatMap(c=>c.items.map(i=>i.t)),sh=D.cats.find(c=>c.id=='sh_netz');
