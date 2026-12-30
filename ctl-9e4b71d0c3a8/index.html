@@ -135,9 +135,9 @@ async function stats(){const s=$('sec'),d=localStorage.getItem('dash_d')||'30';
  $('d').value=d;$('d').onchange=()=>{localStorage.setItem('dash_d',$('d').value);stats()};$('rf').onclick=stats;
  const j=await api('/fu/admin/stats?d='+d),e=j.ever,p=j.period;
  const fd=x=>{const [y,mm,dd]=x.split('-');return dd+'/'+mm+' '+'אבגדהוש'[new Date(x+'T12:00').getDay()]+"'"};
- const fq=x=>[['פעם אחת',(x.newv||0)-(x.ret2||0)],['2 עד 3 פעמים',(x.ret2||0)-(x.ret4||0)],['4 עד 10 פעמים',(x.ret4||0)-(x.ret11||0)],['11 פעמים ומעלה',x.ret11]];
+ const uv=x=>Math.max(x.newv||0,x.ret2||0),pz=v=>Math.max(0,v||0),fq=x=>[['פעם אחת',pz(uv(x)-(x.ret2||0))],['2 עד 3 פעמים',pz((x.ret2||0)-(x.ret4||0))],['4 עד 10 פעמים',pz((x.ret4||0)-(x.ret11||0))],['11 פעמים ומעלה',pz(x.ret11)]];
  const cards=a=>'<div class="cards">'+a.map(([v,l])=>'<div class="sc"><b>'+nf(v)+'</b><span>'+l+'</span></div>').join('')+'</div>';
- $('so').innerHTML='<h2>מאז תחילת הספירה'+(e.first?' ('+fd(e.first)+')':'')+'</h2>'+cards([[e.newv,'נכנסו (מבקרים שונים)'],[e.ret2,'נכנסו יותר מפעם אחת'],[e.visits,'כניסות'],[e.home,'כניסות ממסך הבית']])+
+ $('so').innerHTML='<h2>מאז תחילת הספירה'+(e.first?' ('+fd(e.first)+')':'')+'</h2>'+cards([[uv(e),'נכנסו (מבקרים שונים)'],[e.ret2,'נכנסו יותר מפעם אחת'],[e.visits,'כניסות'],[e.home,'כניסות ממסך הבית']])+
   '<h2>בתקופה שנבחרה</h2>'+cards([[p.visits,'כניסות'],[p.newv,'מבקרים חדשים'],[p.ret2,'חזרו לביקור שני'],[p.pageviews,'צפיות בדפים']])+
   '<h2>לפי יום</h2>'+tbl(['תאריך','כניסות','מבקרים שונים','מתוכם חדשים','צפיות'],j.daily.map(x=>[fd(x.day),nf(x.visits),nf(x.uniq),nf(x.newv),nf(x.pageviews)]))+
   '<h2>כמה פעמים נכנס כל מבקר</h2>'+tbl(['מספר כניסות','מבקרים'],fq(e).map(([l,v])=>[l,nf(v)]))+
