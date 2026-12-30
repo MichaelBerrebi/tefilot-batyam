@@ -58,7 +58,7 @@ p=re.sub(r'(<ul id="l">).*?(</ul>)',lambda m:m.group(1)+''.join(items)+m.group(2
 p=re.sub(r'<div class="sub">\d+ בתי כנסת',f'<div class="sub">{len(syn)} בתי כנסת',p)
 p=p.replace('<title>בתי הכנסת בבת ים</title>','<title>בתי הכנסת בחולון</title>').replace('🕍 בתי הכנסת בבת ים','🕍 בתי הכנסת בחולון')
 p=p.replace("setView([32.017,34.75],15)","setView([32.016,34.78],14)").replace("dataset.z=15;","dataset.z=14;")
-p=p.replace('מצאתם טעות או בית כנסת חסר? עדכנו את מנהל הקבוצה','מצאתם טעות או בית כנסת חסר? עדכנו בוואטסאפ 052-8735074 · מקורות: איגוד הרבנים והקהילות בחולון, אתר עיריית חולון')
+p=p.replace('מצאתם טעות או בית כנסת חסר? השתמשו בכפתורי העדכון למעלה','מצאתם טעות או בית כנסת חסר? השתמשו בכפתורי העדכון · מקורות: איגוד הרבנים והקהילות בחולון, אתר עיריית חולון')
 assert 'בבת ים' not in p.split('<script>')[0], 'leftover Bat Yam text'
 (S/'holon'/'batei-knesset').mkdir(parents=True,exist_ok=True)
 (S/'holon'/'batei-knesset'/'index.html').write_text(p,encoding='utf-8')
@@ -95,9 +95,9 @@ body=('<div class="hd"><h1>🕍 זמני תפילות בחולון – ימות 
  block('שחרית','#ea8a00',['sh_netz','sh_fixed'],'שימו לב: השעה מתייחסת לזמן אמירת ״הודו״ (אמירת הקורבנות – כרבע שעה קודם)')+
  block('מנחה גדולה','#0f766e',['mi_gedola','mi_shkia'],'רוב בתי הכנסת מקיימים תפילת מנחה סמוך לשקיעה, וזה משתנה בהתאם לזמן – לכן מובאים כאן רק זמני מנחה גדולה')+
  block('ערבית מאוחרת','#1e3a8a',['ar_late'],'רוב בתי הכנסת מתפללים ערבית בצאת הכוכבים – כאן מובאים רק מנייני ערבית בשעה קבועה החל מ-18:45')+
- '<div class="bn">📣 <b>מכירים מניין נוסף או מצאתם טעות?</b> עדכנו בוואטסאפ <a href="https://wa.me/972528735074">052-8735074</a> – וברוכים תהיו! 🙏<br>'
+ '<div class="bn">📣 <b>מכירים מניין נוסף או מצאתם טעות?</b> <a class="updl" href="../update/?c=holon">📣 שלחו עדכון באתר</a> – וברוכים תהיו! 🙏<br>'
  '<a href="https://chat.whatsapp.com/JJSC36Wgy6Y6zkMjp3hkJJ" target="_blank" rel="noopener">הצטרפו לקבוצת ״איגוד הקהילות בחולון״</a> – כל היהדות של חולון בקבוצה אחת</div>')
-css='''*{box-sizing:border-box;margin:0;padding:0}html{background:#b8c9d5}body{font-family:"Segoe UI",Arial,sans-serif;max-width:1100px;margin:0 auto;color:#1d2b3a;background:#eef3f7}
+css='''.updl{display:inline-block;background:#1e3a8a;color:#fff!important;font-weight:800;padding:3px 12px;border-radius:14px;text-decoration:none;margin:0 4px}*{box-sizing:border-box;margin:0;padding:0}html{background:#b8c9d5}body{font-family:"Segoe UI",Arial,sans-serif;max-width:1100px;margin:0 auto;color:#1d2b3a;background:#eef3f7}
 .nav{display:flex;gap:8px;justify-content:center;padding:8px;background:#0b1f4d;flex-wrap:wrap}.nav a{color:#fde68a;text-decoration:none;font-weight:800;padding:4px 14px;border-radius:20px;border:1px solid #fde68a55}.nav a.on{background:#f6c945;color:#0b1f4d}
 .hd{background:linear-gradient(135deg,#0d3b66,#1e5a8a);color:#fff;padding:18px;text-align:center}.hd h1{font-size:30px}.hd .z{font-size:15px;color:#fde68a;margin-top:4px}
 .rib{margin:16px 14px 6px;background:var(--c);color:#fff;border-radius:12px;padding:6px 16px;font-size:26px;font-weight:900}
