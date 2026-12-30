@@ -24,7 +24,7 @@ li:last-child{border-bottom:0}
 .nav{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
 .nav a{background:#0d3b66;color:#fff;text-decoration:none;padding:8px 14px;border-radius:20px;font-size:15px}
 .zm{background:#0d3b66;color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.zm .zh{font-size:19px;font-weight:800;color:#0d3b66;background:#f4c430;margin:-12px -14px 8px;padding:9px 14px;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center}.zm .clk{font-size:26px;font-weight:800;direction:ltr;background:#0d3b66;color:#f4c430;border-radius:8px;padding:0 10px;line-height:1.3}.zm .bl{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.zm .zd{font-size:15px;font-weight:700;color:#0d3b66;margin:-4px 0 6px}.zm .zh{font-size:19px;font-weight:800;color:#0d3b66;background:#f4c430;margin:-12px -14px 8px;padding:9px 14px;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center}.zm .clk{font-size:26px;font-weight:800;direction:ltr;background:#0d3b66;color:#f4c430;border-radius:8px;padding:0 10px;line-height:1.3}.zm .bl{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
 .zm .zr{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid rgba(255,255,255,.15);font-size:18px}
 .zm .zr:first-of-type{border-top:0}
 .zm .zt{display:flex;align-items:baseline;gap:8px;direction:rtl}.zm .ztm{font-weight:700;font-size:21px;color:#f4c430;direction:ltr;min-width:3em;text-align:left}
@@ -106,6 +106,14 @@ function altZm(y,m,d){const add=(dt,min)=>new Date(dt.getTime()+min*6e4),S=(a,r)
  const a90=S(-19.8,true),a72=S(-16.1,true),t72=S(-16.1,false),tz=S(-6.5,false),nz=S(-0.833,true),sk=S(-0.833,false),gra=(sk-nz)/12/6e4,mga=(t72-a72)/12/6e4;
  return {alot:[['',a72],['לחומרא',a90]],netz:[['מישורי',nz]],shmaMGA:[['לחומרא',add(a90,3*(tz-a90)/12/6e4)]],tefMGA:[['',add(a72,4*mga)]],
   ketana:[['',add(sk,-2.5*gra)]],plag:[['',add(sk,-1.25*gra)]],shkia:[['מישורי',sk]],minchaEnd:add(sk,13.5*mga/60),tzet:[['לדינא',tz]]};}
+const HM={Tishri:'תשרי',Heshvan:'חשוון',Kislev:'כסלו',Tevet:'טבת',Shevat:'שבט','Adar I':'אדר א׳','Adar II':'אדר ב׳',Adar:'אדר',Nisan:'ניסן',Iyar:'אייר',Sivan:'סיוון',Tamuz:'תמוז',Av:'אב',Elul:'אלול'};
+function gem(n){const L=[[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']];let r='';
+ while(n>0){if(n==15){r+='טו';break;}if(n==16){r+='טז';break;}for(const [v,c] of L)if(n>=v){r+=c;n-=v;break;}}return r.length>1?r.slice(0,-1)+'״'+r.slice(-1):r+'׳';}
+function hebDate(now,z){const night=now>=z.shkia,d=new Date(now.getTime()+(night?864e5:0));
+ const P={};new Intl.DateTimeFormat('en-u-ca-hebrew',{timeZone:'Asia/Jerusalem',day:'numeric',month:'long',year:'numeric'}).formatToParts(d).forEach(x=>P[x.type]=x.value);
+ const wi=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',weekday:'short'}).format(d)),wd='אבגדהוש'[wi];
+ const s=gem(+P.day)+' '+(HM[P.month]||P.month)+' '+gem(+P.year%1000);
+ return (night?'אור ל':(wd=='ש'?'שבת':'יום '+wd+'׳')+', ')+s;}
 const fmt=d=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
 function showZm(){const now=new Date(),[y,m,d]=ymdIL(now),z=zmanim(y,m,d),A=z.alt;let rows,head,note='';
  const nx=new Date(Date.UTC(y,m-1,d+1)),A2=altZm(nx.getUTCFullYear(),nx.getUTCMonth()+1,nx.getUTCDate());
@@ -117,19 +125,24 @@ function showZm(){const now=new Date(),[y,m,d]=ymdIL(now),z=zmanim(y,m,d),A=z.al
  else if(now<z.ketana){head='זמני הצהריים';rows=[['חצות היום',z.chatzot],['מנחה גדולה',z.gedola]];}
  else if(now<z.plag){head='זמני מנחה';rows=[['מנחה קטנה',z.ketana,A.ketana],['פלג המנחה',z.plag,A.plag]];}
  else if(now<z.tzet){head='זמני הערב';rows=[['שקיעה',z.shkia,A.shkia],['סוף זמן מנחה בדיעבד',A.minchaEnd],['צאת הכוכבים',z.tzet,A.tzet]];note='צאת הכוכבים – 13.5 דקות זמניות אחרי השקיעה (היום '+(Math.floor(z.tzet/6e4)-Math.floor(z.shkia/6e4))+' דק׳) · דקה זמנית = 1/60 משעה זמנית';}
- else{head='זמני הלילה';rows=[['חצות הלילה',z.chatzotLayla],['עלות השחר (מחר)',z.alot2,A2.alot]];}
+ else{head='זמני הלילה';rows=[['חצות הלילה',z.chatzotLayla],['עלות השחר (מחר)',z.alot2,A2.alot],['הנץ החמה (מחר)',zmanim(nx.getUTCFullYear(),nx.getUTCMonth()+1,nx.getUTCDate()).netz,A2.netz]];}
  const altS=(t,al)=>{const v=(al||[]).filter(([l,x])=>fmt(x)!=fmt(t)).map(([l,x])=>(l?l+' ':'')+'<bdi dir="ltr">'+fmt(x)+'</bdi>');return v.length?'<bdi class="za" dir="rtl">('+v.join(' · ')+')</bdi>':'';};
  const MP='לפי נץ ושקיעה מישוריים',LG=new Map([[A.alot,'עלות השחר 16.1 מעלות ולחומרא 19.8 מעלות'],[A2.alot,'עלות השחר 16.1 מעלות ולחומרא 19.8 מעלות'],[A.netz,'נץ מישורי'],
   [A.shmaMGA,'סוף זמן ק"ש מג"א לחומרא – מעלות השחר 19.8 מעלות עד צאת הכוכבים 6.5 מעלות'],[A.tefMGA,'סוף זמן תפילה מג"א – מעלות השחר עד צאת הכוכבים 16.1 מעלות'],
   [A.ketana,'מנחה קטנה ופלג המנחה '+MP],[A.plag,'מנחה קטנה ופלג המנחה '+MP],[A.shkia,'שקיעה מישורית'],[A.tzet,'צאת הכוכבים לדינא 6.5 מעלות']]);
  const leg=[...new Set(rows.map(r=>r[1]===A.minchaEnd?'סוף זמן מנחה בדיעבד – 13.5 דקות זמניות (מג"א) אחרי שקיעה מישורית':(altS(r[1],r[2])?LG.get(r[2]):null)).filter(Boolean))];
  const hasAlt=leg.length;
- document.getElementById('zm').innerHTML='<div class="zh"><span>⏰ '+head+' – חולון</span><span class="clk">'+fmt(now).replace(':','<span class="bl">:</span>')+'</span></div>'+
+ document.getElementById('zm').innerHTML='<div class="zh"><span>⏰ '+head+' – חולון</span><span class="clk">'+fmt(now).replace(':','<span class="bl">:</span>')+'</span></div><div class="zd">📅 '+hebDate(now,z)+'</div>'+
   rows.map(([n,t,al])=>'<div class="zr'+(t<now?' done':'')+'"><span>'+n+'</span><span class="zt">'+altS(t,al)+'<b class="ztm">'+fmt(t)+'</b></span></div>').join('')+
   (note?'<div class="zn">'+note+'</div>':'')+(hasAlt?'<div class="zn">'+(leg.length==1&&leg[0].endsWith(MP)?'(בסוגריים – '+leg[0]+')':'(בסוגריים – חישוב לפי מעלות)<br>'+leg.join('<br>'))+'</div>':'');}
 {const [a,b,c]=ymdIL(new Date());if(a*1e4+b*100+c>20270220)document.getElementById('shovavim').remove();}showZm();setInterval(showZm,10000);document.getElementById('ttl').textContent=D.title;
-document.getElementById('sel').addEventListener('change',()=>{const v=document.getElementById('sel').value;history.replaceState(null,'',v?'#m='+encodeURIComponent(v):location.pathname+location.search);show();});
-fill();{const m=/[#&]m=([^&]+)/.exec(location.hash),sel=document.getElementById('sel');if(m){sel.value=decodeURIComponent(m[1]);if(sel.value)show();}}
+document.getElementById('sel').addEventListener('change',()=>{userPick=true;const v=document.getElementById('sel').value;history.replaceState(null,'',v?'#m='+encodeURIComponent(v):location.pathname+location.search);show();});
+let userPick=false;fill();{const m=/[#&]m=([^&]+)/.exec(location.hash),sel=document.getElementById('sel');if(m){sel.value=decodeURIComponent(m[1]);if(sel.value){userPick=true;show();}}}
+function autoNetz(){const sel=document.getElementById('sel');if(userPick)return;
+ const n=nowMin(),ar=D.cats.filter(c=>c.id.startsWith('ar_')).flatMap(c=>c.items.map(i=>i.t)),sh=D.cats.find(c=>c.id=='sh_netz');
+ if(!ar.length||!sh)return;const lastAr=Math.max(...ar),netzEnd=Math.max(...sh.items.map(i=>i.t));
+ const want=(n>lastAr||n<=netzEnd)?'sh_netz':'';if(sel.value!=want&&(want||autoSet)){sel.value=want;autoSet=!!want;show();}}
+let autoSet=false;autoNetz();
 function cityState(){const v=document.getElementById('sel').value;return v?'#m='+encodeURIComponent(v):'';}
-setInterval(()=>{fill();show();},60000);
+setInterval(()=>{fill();show();autoNetz();},60000);
 </script></body></html>

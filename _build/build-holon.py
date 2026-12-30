@@ -1,4 +1,4 @@
-﻿# Builds the Holon pages: site/holon/ (weekday list), site/holon/batei-knesset/ (directory + map), site/holon/minyan/ (finder).
+# Builds the Holon pages: site/holon/ (weekday list), site/holon/batei-knesset/ (directory + map), site/holon/minyan/ (finder).
 # Run from files/: python prayer-design/holon-data.py && python prayer-design/build-holon.py
 import re, json, html, math, pathlib, urllib.parse, datetime
 from citynav import city
@@ -108,8 +108,10 @@ css='''*{box-sizing:border-box;margin:0;padding:0}html{background:#b8c9d5}body{f
 .stamp{margin:10px 14px 0;font-size:14px;color:#1e3a8a;background:#e0e7ff;border-radius:10px;padding:6px 12px}
 @media(max-width:900px){.cols{column-count:2}}@media(max-width:560px){.cols{column-count:1}.hd h1{font-size:23px}.rib{font-size:22px}}'''
 from pyluach import dates as hd
-h=hd.HebrewDate.from_pydate(now.date()+datetime.timedelta(days=1 if now.hour>=17 else 0))
-stamp=f'<div class="stamp">🕒 עודכן לאחרונה: <b>{"אור ל" if now.hour>=17 else ""}{h.hebrew_day()} {h.month_name(True)} {h.hebrew_year(False,True)} · {now:%H:%M}</b></div>'
+from hebnight import after_sunset
+night=after_sunset(now)
+h=hd.HebrewDate.from_pydate(now.date()+datetime.timedelta(days=1 if night else 0))
+stamp=f'<div class="stamp">🕒 עודכן לאחרונה: <b>{"אור ל" if night else ""}{h.hebrew_day()} {h.month_name(True)} {h.hebrew_year(False,True)} · {now:%H:%M}</b></div>'
 body=body.replace('</div></div>','</div></div>'+stamp,1)
 nav='<div class="nav">'+city('חולון','../','./')+'<a class="on" href="./">🗓️ ימי החול</a><a href="batei-knesset/">🕍 בתי כנסת</a><a href="minyan/">🔎 מצא מניין</a></div>'
 title='זמני תפילות חולון – ימי החול'
