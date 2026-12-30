@@ -10,3 +10,10 @@ def city(cur, batyam, holon):
             ''.join('<option value="%s"%s>📍 %s</option>'%(h,' selected' if n==cur else '',n) for n,h in opts)+'</select>'+
             '<button id="a2hs" hidden style="%s">📲 למסך הבית</button>'%BT+
             '<script>window.A2HS_CITY="%s";'%('holon' if cur=='חולון' else 'batyam')+A2HS+'</script>')
+
+def wk(cur, week, shab):
+    # one toggle button instead of separate "weekdays" / "shabbat" buttons: tapping switches to the other list
+    on='background:#f6c945;color:#0b1f4d;border-radius:16px;padding:1px 9px'
+    off='padding:1px 7px;opacity:.8'
+    return ('<a href="%s" title="מעבר בין תפילות השבוע לתפילות השבת" aria-label="%s" style="display:inline-flex;align-items:center;gap:1px;padding:3px 4px">'%(shab if cur=='week' else week,'לתפילות השבת' if cur=='week' else 'לתפילות השבוע')+
+            '<span style="%s">🗓️ השבוע</span><span style="font-size:12px;padding:0 2px">⇄</span><span style="%s">🕯️ שבת</span></a>')%(on if cur=='week' else off,on if cur=='shab' else off)

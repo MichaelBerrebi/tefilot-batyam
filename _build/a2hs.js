@@ -1,4 +1,4 @@
-(function(){var C=window.A2HS_CITY,P=location.pathname,R=P.indexOf('/tefilot-batyam/')==0?'/tefilot-batyam/':'/',H=document.head,b=document.getElementById('a2hs');b.parentNode.style.flexWrap='wrap';document.addEventListener('DOMContentLoaded',function(){var nv=b.parentNode;[['📣 עדכון','update/?c='+C],['☰ עוד','more/']].forEach(function(x){var a=el('a',{href:R+x[1]});a.textContent=x[0];nv.appendChild(a)})});
+(function(){var C=window.A2HS_CITY,P=location.pathname,R=P.indexOf('/tefilot-batyam/')==0?'/tefilot-batyam/':'/',H=document.head,b=document.getElementById('a2hs');b.parentNode.style.flexWrap='wrap';document.addEventListener('DOMContentLoaded',function(){var nv=b.parentNode;[['📚 שיעורים',(C=='holon'?'holon/':'')+'shiurim/'],['📣 עדכון','update/?c='+C],['☰ עוד','more/']].forEach(function(x){var a=el('a',{href:R+x[1]});if(P==R+x[1])a.className='on';a.textContent=x[0];nv.appendChild(a)})});
 function el(t,a){var e=document.createElement(t);for(var k in a)e.setAttribute(k,a[k]);return e}
 H.appendChild(el('link',{rel:'manifest',href:R+(C=='holon'?'holon/':'')+'manifest.webmanifest'}));
 H.appendChild(el('link',{rel:'apple-touch-icon',href:R+'icons/'+C+'-180.png'}));

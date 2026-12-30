@@ -1,0 +1,29 @@
+{
+ "name": "לוח בקרה – זמני תפילות",
+ "short_name": "לוח בקרה",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0b1f4d",
+ "theme_color": "#0b1f4d",
+ "lang": "he",
+ "dir": "rtl",
+ "icons": [
+  {
+   "src": "../icons/batyam-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "../icons/batyam-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "../icons/batyam-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
