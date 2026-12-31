@@ -11,6 +11,10 @@ def _f(m):
 def add(s): return R.sub(_f, s)
 def strip(s): return s.replace(UP, '').replace(DN, '')
 
+# In HTML the range sits in an LTR-isolated span: put the arrow inside it (on its left, i.e. after the range in Hebrew reading) and keep it on one line.
+HR = re.compile(r'(<span dir="ltr" style=")([^"]*">)(\d{1,2}:\d{2}\s*[–-]\s*\d{1,2}:\d{2})([↑↓]?)(</span>)([↑↓]?)')
+def html(s): return HR.sub(lambda m: m[1] + 'white-space:nowrap;' + m[2] + (m[4] or m[6]) + m[3] + m[5], s)
+
 def ensure(path):
     """Add the arrows to a message file in place (idempotent), so the WhatsApp text has them too."""
     p = pathlib.Path(path); s = p.read_text(encoding='utf-8'); t = add(s)
