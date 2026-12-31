@@ -67,7 +67,16 @@ assert 'בבת ים' not in p.split('<script>')[0], 'leftover Bat Yam text'
 tpl=(S/'minyan'/'index.html').read_text(encoding='utf-8')
 nav_mn='<div class="topnav">'+city('חולון','../../minyan/','./')+'<a href="../">🗓️ ימי החול</a><a href="../batei-knesset/">🕍 בתי כנסת</a><a class="on" href="./">🔎 מצא מניין</a></div>'
 p=re.sub(r'<div class="topnav">.*?</div>',nav_mn,tpl,count=1,flags=re.S)
-p=re.sub(r'const D=\{.*?\};\n',lambda m:'const D='+json.dumps(MD,ensure_ascii=False)+';\n',p,count=1,flags=re.S)
+# finder rule (as in Bat Yam): arvit before 19:00 = "בזמנה", from 19:00 = "ערבית מאוחרת"
+import copy
+MDF=copy.deepcopy(MD);_late=next((c for c in MDF['cats'] if c['id']=='ar_late'),None)
+if _late:
+    _early=[i for i in _late['items'] if i['t']<19*60]
+    if _early:
+        _late['items']=[i for i in _late['items'] if i['t']>=19*60]
+        MDF['cats'].insert(MDF['cats'].index(_late),{'id':'ar_tzet','name':'ערבית בזמנה','items':_early})
+        MDF['cats']=[c for c in MDF['cats'] if c['items']]
+p=re.sub(r'const D=\{.*?\};\n',lambda m:'const D='+json.dumps(MDF,ensure_ascii=False)+';\n',p,count=1,flags=re.S)
 p=p.replace('<title>אני מחפש מניין – בת ים</title>','<title>אני מחפש מניין – חולון</title>').replace("+' – בת ים</span>","+' – חולון</span>").replace('const LAT=32.017,LON=34.75,','const LAT=32.011,LON=34.78,')
 p=p.replace('<div class="foot">','<div class="foot">שחרית – השעה מתייחסת לאמירת ״הודו״ · רוב בתי הכנסת מתפללים מנחה סמוך לשקיעה וערבית בצאת הכוכבים<br>')
 assert '– חולון</span>' in p and 'LAT=32.011' in p
