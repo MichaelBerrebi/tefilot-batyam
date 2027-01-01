@@ -25,6 +25,19 @@ def split_items(t):
 
 source=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else 'weekdays-shemot.txt')
 import rangearrow
+DAYL={'א':0,'ב':1,'ג':2,'ד':3,'ה':4,'ו':5}
+DAYW={'ראשון':0,'שני':1,'שלישי':2,'רביעי':3,'חמישי':4,'שישי':5}
+def days_of(x):
+    # days a minyan runs (0=Sun..5=Fri), from notes like "א'–ה'", "יום ו'", "שני, חמישי", "א', ג', ד'"
+    m=re.search(r"([א-ו])'\s*[–-]\s*([א-ו])'",x)
+    if m: return list(range(DAYL[m.group(1)],DAYL[m.group(2)]+1))
+    m=re.search(r"יום ([א-ו])'",x)
+    if m: return [DAYL[m.group(1)]]
+    w=[DAYW[k] for k in re.findall(r'(?<![א-ת])(ראשון|שני|שלישי|רביעי|חמישי|שישי)(?![א-ת])',x)]
+    if w and 'בימי' not in x: return sorted(set(w))
+    l=re.findall(r"(?<![א-ת])([א-ו])'(?=[,\s)–]|$)",x)
+    if len(l)>=2: return sorted(set(DAYL[c] for c in l))
+    return None
 src=rangearrow.strip(source.read_text(encoding='utf-8').replace('\r\n','\n'))
 title=re.sub(r'[✨*]','',src.split('\n')[0]).strip()
 def relspec(label):
@@ -77,6 +90,8 @@ for line in src.split('\n'):
             m2=re.match(r'^(.*?)\s*\((.*)\)$',it)
             n,x=(m2.group(1),m2.group(2)) if m2 else (it,'')
             e={'t':t,'label':lab,'name':n,'note':x,'addr':addr(n),'upd':upd}
+            dd=days_of(x)
+            if dd is not None: e['days']=dd
             rl=relspec(label) if len(slots)==1 else None
             if rl: e['rel']=rl
             entries[cat].append(e)
@@ -148,11 +163,11 @@ li:last-child{border-bottom:0}
 <p>יש הנוהגים בתעניות ובתיקונים מיוחדים, לפי כוחו ויכולתו.</p></div>
 <div class="foot">יש לוודא את הזמנים מול בית הכנסת · הזמנים מתעדכנים לפי ההודעות שמתקבלות</div>
 <script>
-const D=__DATA__;
+const D=__DATA__;const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',weekday:'short'}).format(new Date(Date.now()-3*36e5))),TOM=DOW==5?0:(DOW+1)%7,okd=(i,d)=>!i.days||i.days.includes(d),its=(c,d)=>c.items.filter(i=>okd(i,d)),TOMN=DOW==5?'ליום ראשון':'למחר';
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function nowMin(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).split(':');let m=+p[0]*60+ +p[1];if(m<180)m+=1440;return m;}
 const hm=m=>{m%=1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-function order(){const n=nowMin();return D.cats.map(c=>{const ts=c.items.map(i=>i.t);return{c,start:Math.min(...ts),end:Math.max(...ts)}})
+function order(){const n=nowMin();return D.cats.filter(c=>its(c,DOW).length||its(c,TOM).length).map(c=>{const a=its(c,DOW),ts=(a.length?a:its(c,TOM)).map(i=>i.t),none=!a.length;return{c,none,start:Math.min(...ts),end:none?-1:Math.max(...ts)}})
  .sort((a,b)=>((a.end<n)-(b.end<n))||(a.start-b.start)).map(x=>({...x,past:x.end<n,live:x.start<=n&&x.end>=n}));}
 const ZK=['alot','netz','shkia','tzet','shma_mga','shma_gra','tefila'];
 function dkey(off){const n=new Date(),p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',hour12:false}).format(n);
@@ -165,16 +180,15 @@ function applyZ(){const z0=(D.z||{})[dkey()],z1=(D.z||{})[dkey(1)],n=nowMin();if
   if(ch)c.items.sort((a,b)=>a.t-b.t||a.name.localeCompare(b.name,'he'));}}
 function fill(){const sel=document.getElementById('sel'),v=sel.value;sel.length=1;
  for(const o of order()){const op=document.createElement('option');op.value=o.c.id;
-  op.textContent=o.c.name+' (\u2066'+hm(o.start)+(o.end>o.start?'–'+hm(o.end):'')+'\u2069)'+(o.live?' · עכשיו':o.past?' · למחר':'');sel.appendChild(op);}
+  op.textContent=o.c.name+' (\u2066'+hm(o.start)+(o.end>o.start?'–'+hm(o.end):'')+'\u2069)'+(o.live?' · עכשיו':o.past?' · '+TOMN:'');sel.appendChild(op);}
  sel.value=v;nowLine();}
 function nowLine(){document.getElementById('now').textContent='השעה עכשיו '+hm(nowMin())+' · הרשימה מסודרת לפי מה שקרוב עכשיו';}
 function show(scroll){const id=document.getElementById('sel').value,res=document.getElementById('res');
- if(!id){res.innerHTML='';return;}const c=D.cats.find(x=>x.id==id),n=nowMin();const g=[];
- for(const i of c.items){let last=g[g.length-1];if(!last||last.label!=i.label){last={label:i.label,t:i.t,items:[]};g.push(last);}last.items.push(i);}
- const allPast=g.every(x=>x.t<n);let nextDone=false;res.innerHTML=g.filter(x=>allPast||x.t>=n).map(x=>{const past=x.t<n&&!allPast;let tag='';if(!past&&!nextDone){tag='<span class="tag">הבא בתור</span>';nextDone=true;}
+ if(!id){res.innerHTML='';return;}const c=D.cats.find(x=>x.id==id),n=nowMin();const grp=L=>{const g=[];for(const i of L){let last=g[g.length-1];if(!last||last.label!=i.label){last={label:i.label,t:i.t,items:[]};g.push(last);}last.items.push(i);}return g};
+ let g=grp(its(c,DOW));const allPast=g.every(x=>x.t<n);if(allPast)g=grp(its(c,TOM));let nextDone=false;res.innerHTML=g.filter(x=>allPast||x.t>=n).map(x=>{const past=x.t<n&&!allPast;let tag='';if(!past&&!nextDone){tag='<span class="tag">הבא בתור</span>';nextDone=true;}
   return '<div class="grp'+(past?' past':'')+'"><div class="gt"><span>'+E(x.label)+'</span>'+tag+'</div><ul>'+
   x.items.map(i=>'<li><span class="n'+(i.upd?' u':'')+'">'+E(i.name)+'</span>'+(i.addr?' <span class="ad">'+E(i.addr)+'</span>':'')+(i.note?'<span class="x">'+E(i.note)+'</span>':'')+'</li>').join('')+'</ul></div>';}).join('')||'<div class="empty">אין מניינים</div>';
- if(allPast)res.insertAdjacentHTML('afterbegin','<div class="empty">כל המניינים בקטגוריה זו כבר התקיימו היום – אלה הזמנים למחר</div>');
+ if(allPast)res.insertAdjacentHTML('afterbegin','<div class="empty">כל המניינים בקטגוריה זו כבר התקיימו היום – אלה הזמנים '+TOMN+(DOW==5?'.<br>זמני התפילות לשבת מופיעים בנפרד'+(location.pathname.includes('/holon/')?'':' – <a href="../shabbat/">בעמוד השבת</a>'):'')+'</div>');
  if(scroll)document.querySelector('.panel').scrollIntoView({behavior:'smooth',block:'start'});}
 const LAT=32.017,LON=34.75,R=Math.PI/180;
 function ymdIL(d){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(d).split('-');return [+p[0],+p[1],+p[2]];}
@@ -233,7 +247,7 @@ document.getElementById('sel').addEventListener('change',()=>{userPick=true;cons
 let userPick=false;applyZ();fill();{const m=/[#&]m=([^&]+)/.exec(location.hash),sel=document.getElementById('sel');if(m){sel.value=decodeURIComponent(m[1]);if(sel.value){userPick=true;show();}}}
 function autoNetz(){const sel=document.getElementById('sel');if(userPick)return;
  // default: the category holding the next upcoming minyan; after the last minyan of the day – tomorrow's netz shacharit
- const n=nowMin();let want='',best=1e9;for(const c of D.cats){const nx=Math.min(...c.items.map(i=>i.t).filter(t=>t>=n));if(nx<best){best=nx;want=c.id;}}
+ const n=nowMin();let want='',best=1e9;for(const c of D.cats){const nx=Math.min(...its(c,DOW).map(i=>i.t).filter(t=>t>=n));if(nx<best){best=nx;want=c.id;}}
  if(!want)want=D.cats.some(c=>c.id=='sh_netz')?'sh_netz':(D.cats[0]||{}).id||'';
  if(want&&sel.value!=want){sel.value=want;autoSet=true;show();}}
 let autoSet=false;autoNetz();
