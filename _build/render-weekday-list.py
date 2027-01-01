@@ -18,8 +18,11 @@ def addr(n):
 source=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else 'weekdays-shemot.txt')
 import rangearrow; rangearrow.ensure(source)
 src=rangearrow.strip(source.read_text(encoding='utf-8').replace('\r\n','\n'))
+import datetime as _dt
+_n=_dt.date.today(); NEXTWK=_n.weekday() in (4,5)  # built on Fri/Sat -> list is for the coming week
+NWS=(_n+_dt.timedelta(days=(6-_n.weekday())%7)).isoformat()
 updl=next((l for l in src.split('\n') if l.startswith('🔄 *עודכנו בהודעה זו:*')),'')
-updl=('<div class="note" style="background:#fff3bf;border-radius:8px;padding:5px 9px;margin-top:5px;font-weight:600">🔄 עודכנו בהודעה זו: '+updl.split(':*',1)[1].strip().replace('<','&lt;')+'</div>') if updl else ''
+updl=('<div class="note" style="background:#fff;color:#0b1f4d;border:2px solid #f59e0b;border-radius:8px;padding:5px 9px;margin-top:6px;font-weight:700;font-size:15px">🔄 עודכנו בהודעה זו: '+updl.split(':*',1)[1].strip().replace('<','&lt;')+'</div>') if updl else ''
 out='poster-'+source.stem+'-list'
 
 def split_items(t):
@@ -111,7 +114,7 @@ ul{list-style:none}
 li{padding:1.5px 0;border-bottom:1px dotted #a9bccb}
 li:last-child{border-bottom:none}
 .n{font-weight:700;color:#111827}
-.u{background:#fff3c4;border-radius:4px;padding:0 3px;box-shadow:inset 0 -2px 0 #f6c945}
+.u{background:#fde047;color:#0b1f4d;font-weight:700;border-radius:4px;padding:0 3px;outline:1.5px solid #ca8a04}
 .ad{color:#8a94a6;font-size:.8em}
 .x{color:#6b7280;font-size:.82em}
 .sub{break-inside:avoid;break-after:avoid;font-weight:900;color:var(--c);font-size:16px;margin:4px 0 6px;padding:2px 8px;background:#c3d3de;border-right:4px solid var(--c);border-radius:4px}
@@ -129,7 +132,7 @@ li:last-child{border-bottom:none}
 def ribbon(name,c): return f'<div class="rib" style="--c:{c}"><div class="lab">תפילת {name}</div><div class="ln"></div></div>'
 info=''.join('<div class="info">ℹ️ %s</div>'%E(i) for i in sh_info)
 body=f'''<div class="hd"><div class="k">תושבי בת ים היקרים,</div>
-<h1>לפניכם רשימת מנייני התפילות בימות החול – <b>שבוע פרשת {E(parasha)}</b></h1>
+<h1>לפניכם רשימת מנייני התפילות בימות החול – <b>{('<span class="nwk" data-s="'+NWS+'">לשבוע הבא – </span>') if NEXTWK else ""}שבוע פרשת {E(parasha)}</b></h1>
 <div class="h2">📅 {E(date_line)} · מעודכן לשעון החורף</div>
 <div class="z">{'<br>'.join(E(z) for z in zman)} · לוח אור החיים – ת"א</div>
 <div class="note">שימו לב: בכל קבוצת שעה בתי הכנסת מסודרים לפי סדר א'–ב' · מסומנים בצהוב – עודכנו השבוע</div>{updl}</div>
@@ -198,7 +201,7 @@ if '--web' in sys.argv:
     Image.open(out+'.png').convert('RGB').save(site/'tefilot-chol.jpg','JPEG',quality=85,optimize=True)
     (site/'index.html').write_text('<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8">'+head+'<style>'+wcss+'</style></head><body>'+('<div class="nav">'+__import__('citynav').city('בת ים','./','holon/')+''+__import__('citynav').wk('week','./','shabbat/')+'<a href="batei-knesset/">🕍 בתי כנסת</a><a href="minyan/">🔎 מצא מניין</a></div>' if (site/'shabbat'/'index.html').exists() else '')+wbody+'</body></html>',encoding='utf-8')
     print('site/index.html', now); sys.exit()
-open(out+'.html','w',encoding='utf-8').write('<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><style>'+css+'</style></head><body>'+body+'</body></html>')
+open(out+'.html','w',encoding='utf-8').write('<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><style>'+css+'</style></head><body>'+body+'<script>document.querySelectorAll(".nwk").forEach(function(e){if(new Date()>=new Date(e.dataset.s+"T00:00:00+02:00"))e.remove()})</script></body></html>')
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch(channel='msedge')

@@ -19,7 +19,7 @@ source=pathlib.Path(sys.argv[1])
 import rangearrow; rangearrow.ensure(source)
 src=rangearrow.strip(source.read_text(encoding='utf-8').replace('\r\n','\n'))
 updl=next((l for l in src.split('\n') if l.startswith('🔄 *עודכנו בהודעה זו:*')),'')
-updl=('<div class="note" style="background:#fff3bf;border-radius:8px;padding:5px 9px;margin-top:5px;font-weight:600">🔄 עודכנו בהודעה זו: '+updl.split(':*',1)[1].strip().replace('<','&lt;')+'</div>') if updl else ''
+updl=('<div class="note" style="background:#fff;color:#0b1f4d;border:2px solid #f59e0b;border-radius:8px;padding:5px 9px;margin-top:6px;font-weight:700;font-size:15px">🔄 עודכנו בהודעה זו: '+updl.split(':*',1)[1].strip().replace('<','&lt;')+'</div>') if updl else ''
 L=src.split('\n')
 out='poster-'+source.stem+'-list'
 
