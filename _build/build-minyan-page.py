@@ -163,7 +163,7 @@ li:last-child{border-bottom:0}
 <p>יש הנוהגים בתעניות ובתיקונים מיוחדים, לפי כוחו ויכולתו.</p></div>
 <div class="foot">יש לוודא את הזמנים מול בית הכנסת · הזמנים מתעדכנים לפי ההודעות שמתקבלות</div>
 <script>
-const D=__DATA__;const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',weekday:'short'}).format(new Date(Date.now()-3*36e5))),TOM=DOW==5?0:(DOW+1)%7,okd=(i,d)=>!i.days||i.days.includes(d),its=(c,d)=>c.items.filter(i=>okd(i,d)),TOMN=DOW==5?'ליום ראשון':'למחר';
+const D=__DATA__;const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',weekday:'short'}).format(new Date(Date.now()-3*36e5))),TOM=DOW==5?0:(DOW+1)%7,okd=(i,d)=>!i.days||i.days.includes(d),FRI=['sh_netz','sh_fixed','mi_gedola'],its=(c,d)=>(d==6||(d==5&&!FRI.includes(c.id)))?[]:c.items.filter(i=>okd(i,d)),TOMN=DOW==5?'ליום ראשון':'למחר';
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function nowMin(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).split(':');let m=+p[0]*60+ +p[1];if(m<180)m+=1440;return m;}
 const hm=m=>{m%=1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
@@ -188,7 +188,7 @@ function show(scroll){const id=document.getElementById('sel').value,res=document
  let g=grp(its(c,DOW));const allPast=g.every(x=>x.t<n);if(allPast)g=grp(its(c,TOM));let nextDone=false;res.innerHTML=g.filter(x=>allPast||x.t>=n).map(x=>{const past=x.t<n&&!allPast;let tag='';if(!past&&!nextDone){tag='<span class="tag">הבא בתור</span>';nextDone=true;}
   return '<div class="grp'+(past?' past':'')+'"><div class="gt"><span>'+E(x.label)+'</span>'+tag+'</div><ul>'+
   x.items.map(i=>'<li><span class="n'+(i.upd?' u':'')+'">'+E(i.name)+'</span>'+(i.addr?' <span class="ad">'+E(i.addr)+'</span>':'')+(i.note?'<span class="x">'+E(i.note)+'</span>':'')+'</li>').join('')+'</ul></div>';}).join('')||'<div class="empty">אין מניינים</div>';
- if(allPast)res.insertAdjacentHTML('afterbegin','<div class="empty">כל המניינים בקטגוריה זו כבר התקיימו היום – אלה הזמנים '+TOMN+(DOW==5?'.<br>זמני התפילות לשבת מופיעים בנפרד'+(location.pathname.includes('/holon/')?'':' – <a href="../shabbat/">בעמוד השבת</a>'):'')+'</div>');
+ if(allPast)res.insertAdjacentHTML('afterbegin','<div class="empty">'+(DOW==6?'היום שבת':DOW==5&&!FRI.includes(c.id)?'היום ערב שבת':'כל המניינים בקטגוריה זו כבר התקיימו היום')+' – אלה הזמנים '+TOMN+(DOW>=5?'.<br>זמני התפילות לשבת (כולל מנחה וערבית של ערב שבת) מופיעים בנפרד'+(location.pathname.includes('/holon/')?'':' – <a href="../shabbat/">בעמוד השבת</a>'):'')+'</div>');
  if(scroll)document.querySelector('.panel').scrollIntoView({behavior:'smooth',block:'start'});}
 const LAT=32.017,LON=34.75,R=Math.PI/180;
 function ymdIL(d){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(d).split('-');return [+p[0],+p[1],+p[2]];}

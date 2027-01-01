@@ -76,7 +76,7 @@ if _late:
         _late['items']=[i for i in _late['items'] if i['t']>=19*60]
         MDF['cats'].insert(MDF['cats'].index(_late),{'id':'ar_tzet','name':'ערבית בזמנה','items':_early})
         MDF['cats']=[c for c in MDF['cats'] if c['items']]
-p=re.sub(r'const D=\{.*?\};\n',lambda m:'const D='+json.dumps(MDF,ensure_ascii=False)+';\n',p,count=1,flags=re.S)
+p=re.sub(r'const D=\{.*?\};(?=const DOW=)',lambda m:'const D='+json.dumps(MDF,ensure_ascii=False)+';',p,count=1,flags=re.S)
 p=p.replace('<title>אני מחפש מניין – בת ים</title>','<title>אני מחפש מניין – חולון</title>').replace("+' – בת ים</span>","+' – חולון</span>").replace('const LAT=32.017,LON=34.75,','const LAT=32.011,LON=34.78,')
 p=p.replace('<div class="foot">','<div class="foot">שחרית – השעה מתייחסת לאמירת ״הודו״ · רוב בתי הכנסת מתפללים מנחה סמוך לשקיעה וערבית בצאת הכוכבים<br>')
 assert '– חולון</span>' in p and 'LAT=32.011' in p
